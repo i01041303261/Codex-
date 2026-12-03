@@ -10,6 +10,16 @@
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://i01041303261.github.io/Codex/">
 
+<!-- PWA (크롬 앱 설치) -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b0d1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CODEX">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261124a">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20261124a">
+
 <!-- Google Site Verification (Google Search Console) -->
 <meta name="google-site-verification" content="tEuE9oSpU2G8IXKY2EujlcyVeB2YKmaP0FMzFtTlDWU">
 
@@ -2579,6 +2589,57 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
 .notice-foot button { flex: 1 1 auto; }
 .notice-hint { font-size: .72rem; color: #7d8aa0; font-weight: 700; }
 
+/* 📲 앱 설치(PWA) 버튼 */
+.tool-btn.pwa-install-btn {
+  display: none;
+  background: linear-gradient(135deg, rgba(0, 245, 212, .95), rgba(131, 56, 236, .95));
+  border: 1px solid rgba(0, 245, 212, .75);
+  color: #08121c;
+  font-weight: 900;
+  box-shadow: 0 0 14px rgba(0, 245, 212, .45), 0 4px 14px rgba(131, 56, 236, .35);
+  text-shadow: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  letter-spacing: -0.2px;
+}
+.tool-btn.pwa-install-btn.show {
+  display: flex;
+  animation: pwaPulse 2.6s ease-in-out infinite;
+}
+.tool-btn.pwa-install-btn:hover {
+  background: linear-gradient(135deg, #00f5d4, #a855f7);
+  border-color: #e9fffb;
+  color: #06101a;
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(0, 245, 212, .65), 0 6px 18px rgba(131, 56, 236, .45);
+}
+@keyframes pwaPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(0, 245, 212, .35), 0 3px 10px rgba(131, 56, 236, .3); }
+  50% { box-shadow: 0 0 20px rgba(0, 245, 212, .7), 0 3px 16px rgba(131, 56, 236, .5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-btn.pwa-install-btn.show { animation: none; }
+}
+
+/* 앱 설치 안내 토스트 */
+.pwa-toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px);
+  z-index: 9999; max-width: min(92vw, 420px);
+  background: linear-gradient(150deg, rgba(20, 24, 46, .98), rgba(12, 16, 32, .99));
+  border: 1px solid rgba(0, 245, 212, .45); border-radius: 14px;
+  padding: 12px 16px; color: #eaf7ff; font-size: .86rem; font-weight: 700; line-height: 1.5;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .55), 0 0 20px rgba(0, 245, 212, .18);
+  opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+}
+.pwa-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.pwa-toast b { color: #ffd166; }
+
+/* 좁은 화면: 헤더 버튼이 찌그러지지 않고 줄바꿈되도록 (앱 설치 버튼 추가로 인한 폭 부족 완화) */
+@media (max-width: 680px) {
+  .header-tools { flex-wrap: wrap; justify-content: flex-start; }
+  .header-tools .tool-btn { flex: 0 0 auto; white-space: nowrap; }
+}
+
 </style>
 </head>
 <body>
@@ -2594,7 +2655,8 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
         <h1>CODEX <span>끝없는 차원의 모험</span></h1>
       </div>
       <div class="header-tools">
-        <a href="https://i01041303261.github.io/Codex/event.html" class="tool-btn event-btn" style="text-decoration:none; background: linear-gradient(135deg, #ff006e, #8338ec); color:#fff; font-weight:700; border: 1px solid rgba(255,0,110,0.5); box-shadow: 0 0 12px rgba(255,0,110,0.4);" title="실시간 이벤트 센터">🎉 이벤트 센터</a>
+        <button id="pwaInstallBtn" class="tool-btn pwa-install-btn" onclick="pwaPromptInstall()" title="크롬에서 CODEX를 앱으로 설치">📲 앱 설치</button>
+        <a href="event.html" class="tool-btn event-btn" style="text-decoration:none; background: linear-gradient(135deg, #ff006e, #8338ec); color:#fff; font-weight:700; border: 1px solid rgba(255,0,110,0.5); box-shadow: 0 0 12px rgba(255,0,110,0.4);" title="실시간 이벤트 센터">🎉 이벤트 센터</a>
         <button id="authBtn" class="tool-btn auth-btn" onclick="openAuthModal('login')">🔑 로그인</button>
         <button id="registerBtn" class="tool-btn auth-btn highlight" onclick="openAuthModal('register')">✨ 회원가입</button>
         <button id="soundToggleBtn" class="tool-btn" onclick="toggleSound()">🔊 사운드 ON</button>
@@ -2609,7 +2671,7 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
         <span style="font-size: 1.3rem;">⚡</span>
         <div id="codexEventBannerText" style="font-size: 0.95rem; color: #fff;"></div>
       </div>
-      <a href="https://i01041303261.github.io/Codex/event.html" style="color: #ffbe0b; font-size: 0.85rem; font-weight: 700; text-decoration: none; padding: 6px 12px; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,190,11,0.4);">⚙️ 이벤트 설정 ➔</a>
+      <a href="event.html" style="color: #ffbe0b; font-size: 0.85rem; font-weight: 700; text-decoration: none; padding: 6px 12px; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,190,11,0.4);">⚙️ 이벤트 설정 ➔</a>
     </div>
 
     <!-- 플레이어 HUD -->
@@ -3404,7 +3466,7 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
   </section>
 
   <footer>
-    CODEX • Endless Dimension Evolution | v2026.11.21a · 📡 6자리 실시간 기기 전송 | Designed &amp; Powered by Pickle Agent
+    CODEX • Endless Dimension Evolution | v2026.12.04a · 📡 6자리 실시간 기기 전송 · 어디서든 로그인 | Designed &amp; Powered by Pickle Agent
   </footer>
 </div>
 
@@ -3429,7 +3491,7 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
       <button type="button" class="primary" id="codexSaveActionBtn" onclick="runImportFromModal()">📥 복원 실행</button>
       <button type="button" class="secondary" onclick="closeSaveCodeModal()">닫기</button>
     </div>
-    <div class="save-hint">코드가 길어서 일부만 복사되면 복원되지 않아요. 코드를 복사할 때는 전체를 한 번에 복사해 주세요.<br>🔑 이벤트 센터에서 만든 <b>6자리 복구키</b>는 이 브라우저에 있으면 바로 복원되고, 없으면 <b>📡 전송 대기를 켠 다른 기기</b>에서 실시간으로 받아옵니다.</div>
+    <div class="save-hint">코드가 길어서 일부만 복사되면 복원되지 않아요. 코드를 복사할 때는 전체를 한 번에 복사해 주세요.<br>🔑 이 브라우저에 키가 있으면 <b>6자리 복구키</b>만 넣어도 바로 복원되고, 없으면 <b>📡 어디서든 로그인을 켜 둔 다른 기기</b>에서 실시간으로 받아옵니다.</div>
   </div>
 </div>
 
@@ -3505,8 +3567,8 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
       </div>
       <div class="auth-key-msg" id="loginRecoveryMsg"></div>
       <div class="auth-key-hint">
-        아이디·비밀번호 없이, 이벤트 센터에서 만든 6자리만 넣으면 바로 입장해요.<br>
-        이 브라우저에 키가 없으면 <b>이벤트 센터를 켜 둔 다른 기기</b>에서 📡 실시간으로 세이브를 받아옵니다.
+        아이디·비밀번호 없이, 6자리만 넣으면 바로 입장해요.<br>
+        보내는 기기에서 <b>게임 계정 창의 [📡 어디서든 로그인]</b>을 한 번 켜 두면, 그 게임 화면이 열려 있는 동안 어디서든 이 6자리로 바로 들어올 수 있어요.
       </div>
     </div>
 
@@ -3600,8 +3662,27 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
         <button type="button" class="secondary" style="flex: 1; padding: 10px; font-size: 0.88rem;" onclick="importSaveCode()">📥 세이브 복원</button>
       </div>
       <div style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 8px;">본인 계정 비밀번호만 있으면 언제든 백업·복원할 수 있습니다. 내보낸 코드는 <b>다른 기기·새 브라우저</b>에서도 아이디·닉네임까지 그대로 복원됩니다.</div>
+      <div id="alBox" style="background: rgba(0,245,212,0.08); border:1px solid rgba(0,245,212,0.35); border-radius:14px; padding:12px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <b style="font-size:0.92rem; color:var(--cyan);">📡 어디서든 로그인</b>
+            <span id="alStateBadge" style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px; background:rgba(255,255,255,0.1); color:var(--text-sub);">꺼짐</span>
+          </div>
+          <button type="button" id="alToggleBtn" class="primary" style="padding:7px 12px; font-size:0.8rem;" onclick="toggleAlwaysLogin()">켜기</button>
+        </div>
+        <div id="alKeyLine" style="display:none; margin-top:8px; font-size:0.84rem;">
+          내 6자리 복구키 <b id="alKeyText" style="font-size:1.15rem; letter-spacing:2px; color:var(--gold);">------</b>
+          <button type="button" class="secondary" style="padding:4px 9px; font-size:0.74rem; margin-left:6px;" onclick="copyAlwaysLoginKey()">📋 복사</button>
+        </div>
+        <div style="font-size:0.77rem; color:var(--text-sub); margin-top:6px; line-height:1.55;">
+          <span id="alLiveMsg" style="color:var(--cyan);"></span><br>
+          한 번 켜 두면 <b>새로고침·재접속해도 계속 켜져 있어요.</b> 이 게임 화면만 열어 두면 다른 기기·브라우저의 로그인 창에서 위 6자리만 넣고 바로 들어올 수 있어요.<br>
+          (이 게임 화면을 완전히 닫으면 연결이 끊기므로, 그때는 CDX3. 전체 세이브 코드를 쓰면 됩니다)
+        </div>
+      </div>
+
       <div style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 12px; padding:10px 12px; background:rgba(0,245,212,0.08); border:1px solid rgba(0,245,212,0.3); border-radius:10px;">
-        🔑 <b style="color:var(--cyan);">6자리 복구키</b>는 <a href="https://i01041303261.github.io/Codex/event.html" style="color:var(--gold);font-weight:800;">이벤트 센터</a>의 '🔑 6자리 복구키 발급소'에서 만들어요. <b>원하는 6자리를 직접 지정할 수도 있고</b>, 로그인 화면에서 6자리만 넣으면 바로 들어가집니다. <b>다른 기기</b>에서도 이벤트 센터의 <b>📡 전송 대기</b>가 켜져 있으면 6자리로 실시간 전송받을 수 있어요.
+        🔑 <b style="color:var(--cyan);">6자리 복구키</b>는 위 <b>📡 어디서든 로그인</b>을 켜면 자동으로 발급·유지돼요(이미 있으면 그 키를 그대로 씁니다). 원하는 번호로 직접 만들고 싶으면 <a href="event.html" style="color:var(--gold);font-weight:800;">이벤트 센터</a>의 '🔑 6자리 복구키 발급소'에서 만들 수 있어요.
       </div>
 
       <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 12px; margin-bottom: 14px;">
@@ -5002,7 +5083,7 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
   }
 
   function p2pNotFoundMessage() {
-    return "보내는 기기를 찾지 못했어요. 보내는 기기에서 이벤트 센터를 켜고 해당 6자리 키의 '전송 대기'가 켜져 있는지 확인해 주세요. (화면을 끄고 옮길 때는 CDX3. 전체 코드를 복사해 주세요)";
+    return "보내는 기기를 찾지 못했어요. 보내는 기기에서 게임 계정 창의 '📡 어디서든 로그인'이 켜져 있는지 확인해 주세요. (화면을 끄고 옮길 때는 CDX3. 전체 코드를 복사해 주세요)";
   }
 
   // 다른 기기(이벤트 센터 전송 대기)에서 세이브를 받아온다.
@@ -5027,7 +5108,7 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
         return;
       }
       if (typeof onStatus === "function") {
-        onStatus("📡 다른 기기에서 세이브를 불러오는 중... 보내는 기기의 이벤트 센터 화면이 켜져 있어야 해요", "var(--cyan)");
+        onStatus("📡 다른 기기에서 세이브를 불러오는 중... 보내는 기기의 게임 화면이 켜져 있어야 해요", "var(--cyan)");
       }
       const myId = "codex-i01041303261-dev-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       try {
@@ -5122,6 +5203,500 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
     } catch (e) { console.warn("[RecoveryKey] 갱신 실패", e); }
   }
 
+  // ---------- 8-4. 📡 어디서든 로그인 (한 번 켜 두면 계속 유지) ----------
+  //  · 켜 둔 계정의 6자리 복구키를 codex_always_login_v1 에 저장해 두고,
+  //    이 게임 화면이 열려 있는 동안 그 키의 PeerJS 전송 대기를 자동으로 유지한다.
+  //  · 그래서 이벤트 센터(event.html)를 따로 열지 않아도, 다른 기기·브라우저의
+  //    로그인 창에서 6자리만 넣으면 최신 세이브가 바로 전송된다(새로고침해도 유지).
+  //  · 같은 브라우저에서 게임과 이벤트 센터를 함께 켜 둘 수 있으므로,
+  //    한 키의 PeerJS 주소는 화면 하나만 차지하도록 '대기 소유권'(localStorage 잠금)을 나눠 쓴다.
+  const ALWAYS_STORE = "codex_always_login_v1";
+  const ALWAYS_LOCK_STORE = "codex_p2p_owner_v1";
+  const ALWAYS_TAB_ID = "tab_" + Math.random().toString(36).slice(2, 10);
+  const ALWAYS_LOCK_TTL = 25000;
+  const ALWAYS_TICK_MS = 8000;
+  const AL_LIVE = {};            // key -> { peer, status, msg, rec, nextTry }
+  let alTimer = null;
+
+  function alLoad() {
+    try {
+      const raw = localStorage.getItem(ALWAYS_STORE);
+      const obj = raw ? JSON.parse(raw) : null;
+      if (!obj || typeof obj !== "object") return { v: 1, keys: {} };
+      if (!obj.keys || typeof obj.keys !== "object") obj.keys = {};
+      return obj;
+    } catch (e) { return { v: 1, keys: {} }; }
+  }
+
+  function alSaveStore(obj) {
+    try { localStorage.setItem(ALWAYS_STORE, JSON.stringify(obj)); return true; }
+    catch (e) { console.warn("[AlwaysLogin] 저장 실패", e); return false; }
+  }
+
+  function alEnabledKeys() {
+    const s = alLoad();
+    return Object.keys(s.keys).filter(k => s.keys[k] && s.keys[k].enabled);
+  }
+
+  function alIsEnabled(key) { return alEnabledKeys().indexOf(key) !== -1; }
+
+  function alSetEnabled(key, on, username) {
+    const s = alLoad();
+    if (on) {
+      const prev = s.keys[key] || {};
+      s.keys[key] = { enabled: true, username: username || prev.username || null, updatedAt: new Date().toISOString() };
+    } else if (s.keys[key]) {
+      delete s.keys[key];
+    }
+    return alSaveStore(s);
+  }
+
+  // 이 계정의 복구키들(최근 갱신 순)
+  function alKeysOfUser(username) {
+    if (!username) return [];
+    const store = loadRecoveryKeyStore();
+    return Object.keys(store.keys)
+      .filter(k => store.keys[k] && store.keys[k].username === username)
+      .sort((a, b) => String(store.keys[b].updatedAt || "").localeCompare(String(store.keys[a].updatedAt || "")));
+  }
+
+  function alEnabledKeyOfUser(username) {
+    const enabled = alEnabledKeys();
+    return alKeysOfUser(username).find(k => enabled.indexOf(k) !== -1) || null;
+  }
+
+  function alNewKey(store) {
+    const buf = new Uint32Array(1);
+    for (let i = 0; i < 300; i++) {
+      try { crypto.getRandomValues(buf); } catch (e) { buf[0] = Math.floor(Math.random() * 4294967296); }
+      const k = String(100000 + (buf[0] % 900000));
+      if (!store.keys[k]) return k;
+    }
+    return null;
+  }
+
+  function alEncodeSave(saveData, acct) {
+    const snap = {};
+    Object.keys(saveData || {}).forEach(k => { if (k !== "milestones") snap[k] = saveData[k]; });
+    snap._v = 3;
+    snap._at = new Date().toISOString();
+    if (acct && acct.username) snap._acct = { username: acct.username, nickname: acct.nickname || acct.username };
+    return SAVE_CODE_PREFIX + utf8ToBase64(JSON.stringify(snap));
+  }
+
+  // 계정에 6자리 복구키가 없으면 만들어 준다(있으면 그대로 사용)
+  function alIssueKey(username) {
+    const store = loadRecoveryKeyStore();
+    const user = getUsersDB()[username] || null;
+    const cur = getCurrentUsername();
+    const key = alNewKey(store);
+    if (!key) return null;
+    let code = null;
+    let level = 1;
+    let tokens = 0;
+    try {
+      if (cur && username === cur && state) {
+        code = alEncodeSave(state, user || getCurrentUser());
+        level = Number(state.level) || 1;
+        tokens = Number(state.tokens) || 0;
+      } else if (user && user.saveData) {
+        code = alEncodeSave(user.saveData, user);
+        level = Number(user.saveData.level) || 1;
+        tokens = Number(user.saveData.tokens) || 0;
+      }
+    } catch (e) { code = null; }
+    if (!code) return null;
+    const now = Date.now();
+    store.keys[key] = {
+      username: username,
+      nickname: (user && user.nickname) || username,
+      code: code,
+      level: level,
+      tokens: tokens,
+      createdAt: new Date(now).toISOString(),
+      updatedAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + RECOVERY_KEY_DAYS * 86400000).toISOString(),
+      uses: 0,
+      lastUsedAt: null,
+      source: "always"
+    };
+    if (!saveRecoveryKeyStore(store)) return null;
+    return key;
+  }
+
+  // 그 키의 '지금' 세이브 — 이 화면 계정이면 메모리의 최신 상태, 아니면 계정 저장소
+  function alLiveSaveFor(key) {
+    const store = loadRecoveryKeyStore();
+    const st = AL_LIVE[key];
+    const rec = store.keys[key] || (st && st.rec) || null;
+    if (!rec) return null;
+    const username = rec.username;
+    const cur = getCurrentUsername();
+    const user = username ? (getUsersDB()[username] || null) : null;
+    let data = null;
+    let acct = null;
+    if (cur && username === cur && state) { data = state; acct = getCurrentUser() || { username: username, nickname: rec.nickname }; }
+    else if (user && user.saveData) { data = user.saveData; acct = user; }
+    let code = rec.code || null;
+    if (data) { try { code = alEncodeSave(data, acct); } catch (e) { /* 무시 */ } }
+    if (!code) return null;
+    const out = {
+      key: key,
+      username: username,
+      nickname: (acct && acct.nickname) || rec.nickname || username,
+      level: Number((data && data.level) || rec.level) || 1,
+      tokens: Number((data && data.tokens) || rec.tokens) || 0,
+      code: code
+    };
+    const now = Date.now();
+    if (store.keys[key] && store.keys[key].code !== code) {
+      const r = store.keys[key];
+      r.code = code;
+      r.level = out.level;
+      r.tokens = out.tokens;
+      r.nickname = out.nickname;
+      r.updatedAt = new Date(now).toISOString();
+      r.expiresAt = new Date(now + RECOVERY_KEY_DAYS * 86400000).toISOString();
+      saveRecoveryKeyStore(store);
+    }
+    if (st && st.rec) Object.assign(st.rec, { code: code, level: out.level, tokens: out.tokens, nickname: out.nickname });
+    return out;
+  }
+
+  // ---------- 대기 소유권(같은 브라우저에서 게임·이벤트 센터가 동시에 켜져도 주소가 겹치지 않게) ----------
+  function alLockRead() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(ALWAYS_LOCK_STORE) || "{}");
+      return (obj && typeof obj === "object") ? obj : {};
+    } catch (e) { return {}; }
+  }
+
+  function alLockWrite(all) {
+    try { localStorage.setItem(ALWAYS_LOCK_STORE, JSON.stringify(all)); return true; }
+    catch (e) { return false; }
+  }
+
+  function alLockClaim(key) {
+    const all = alLockRead();
+    const cur = all[key];
+    const now = Date.now();
+    if (cur && cur.tab && cur.tab !== ALWAYS_TAB_ID && (now - (Number(cur.ts) || 0)) < ALWAYS_LOCK_TTL) return false;
+    all[key] = { tab: ALWAYS_TAB_ID, ts: now };
+    return alLockWrite(all);
+  }
+
+  function alLockBeat(key) {
+    const all = alLockRead();
+    const cur = all[key];
+    if (cur && cur.tab && cur.tab !== ALWAYS_TAB_ID && (Date.now() - (Number(cur.ts) || 0)) < ALWAYS_LOCK_TTL) return false;
+    all[key] = { tab: ALWAYS_TAB_ID, ts: Date.now() };
+    return alLockWrite(all);
+  }
+
+  function alLockRelease(key) {
+    const all = alLockRead();
+    if (!all[key] || all[key].tab === ALWAYS_TAB_ID) {
+      delete all[key];
+      alLockWrite(all);
+    }
+  }
+
+  function alStatusText(key) {
+    const st = key ? AL_LIVE[key] : null;
+    if (!st) return "꺼짐";
+    if (st.status === "waiting") return "🟢 대기 중";
+    if (st.status === "sending") return "📡 전송 중";
+    if (st.status === "owned") return "🟡 다른 화면에서 대기 중";
+    if (st.status === "error") return "⏳ 다시 연결 중";
+    return "⏳ 연결 중";
+  }
+
+  function alRefreshUI() {
+    const box = document.getElementById("alBox");
+    if (!box) return;
+    const username = getCurrentUsername();
+    if (!username) { box.style.display = "none"; return; }
+    box.style.display = "";
+    const key = alEnabledKeyOfUser(username);
+    const on = !!key;
+    const badge = document.getElementById("alStateBadge");
+    const btn = document.getElementById("alToggleBtn");
+    const keyLine = document.getElementById("alKeyLine");
+    const keyText = document.getElementById("alKeyText");
+    const liveMsg = document.getElementById("alLiveMsg");
+    if (badge) {
+      badge.textContent = on ? alStatusText(key) : "꺼짐";
+      badge.style.background = on ? "rgba(0,245,212,0.2)" : "rgba(255,255,255,0.1)";
+      badge.style.color = on ? "var(--cyan)" : "var(--text-sub)";
+    }
+    if (btn) {
+      btn.textContent = on ? "끄기" : "켜기";
+      btn.className = on ? "secondary" : "primary";
+      btn.style.padding = "7px 12px";
+      btn.style.fontSize = "0.8rem";
+    }
+    if (keyLine) keyLine.style.display = on ? "" : "none";
+    if (keyText) keyText.textContent = on ? key : "------";
+    if (liveMsg) {
+      const st = key ? AL_LIVE[key] : null;
+      liveMsg.textContent = (st && st.msg) ? st.msg : "";
+    }
+  }
+
+  window.copyAlwaysLoginKey = function () {
+    const username = getCurrentUsername();
+    const key = alEnabledKeyOfUser(username);
+    if (!key) { showToast("먼저 [📡 어디서든 로그인]을 켜 주세요.", "warn"); return; }
+    copyText(key, "📋 6자리 복구키를 클립보드에 복사했어요!");
+  };
+
+  window.toggleAlwaysLogin = function () {
+    const username = getCurrentUsername();
+    if (!username) { showToast("먼저 로그인해 주세요.", "warn"); return; }
+    const current = alEnabledKeyOfUser(username);
+    if (current) {
+      alSetEnabled(current, false, username);
+      alStopWait(current);
+      alRefreshUI();
+      showToast("📴 어디서든 로그인을 껐어요. 이제 다른 기기에서 6자리로 바로 들어오지 않아요.", "ok");
+      return;
+    }
+    let key = alKeysOfUser(username)[0] || null;
+    let issued = false;
+    if (!key) {
+      key = alIssueKey(username);
+      issued = true;
+      if (!key) { showToast("6자리 복구키를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.", "warn"); return; }
+    }
+    try { refreshRecoveryKeys(true); } catch (e) { /* 무시 */ }
+    alSetEnabled(key, true, username);
+    alStartWait(key);
+    alRefreshUI();
+    copyText(key, "📋 6자리 복구키를 클립보드에 복사했어요!");
+    showToast(`📡 어디서든 로그인 <b>켜짐</b>${issued ? " · 6자리 복구키 새로 발급" : ""}<br>내 6자리: <b style=\"font-size:1.1em; letter-spacing:2px;\">${key}</b> — 다른 기기 로그인 창에 넣으면 바로 들어와요.`, "ok", 6000);
+  };
+
+  async function alStartWait(key) {
+    const prev = AL_LIVE[key] || {};
+    if (prev.peer || prev.starting) return;
+    const rec = loadRecoveryKeyStore().keys[key] || prev.rec || null;
+    if (!rec) return;
+    if (!alLockClaim(key)) {
+      AL_LIVE[key] = { peer: null, status: "owned", msg: `🟡 ${key} — 다른 화면(게임/이벤트 센터)에서 이미 대기 중이에요.`, rec: rec, nextTry: prev.nextTry || 0 };
+      alRefreshUI();
+      return;
+    }
+    const st = AL_LIVE[key] = { peer: null, status: "connecting", msg: "", rec: rec, nextTry: 0, starting: true };
+    alRefreshUI();
+    try {
+      await loadPeerJs();
+    } catch (e) {
+      st.starting = false;
+      st.status = "error";
+      st.msg = "❌ " + e.message;
+      alLockRelease(key);
+      alRefreshUI();
+      return;
+    }
+    st.starting = false;
+    if (!alIsEnabled(key)) { alLockRelease(key); delete AL_LIVE[key]; alRefreshUI(); return; }
+    let peer;
+    try {
+      peer = new window.Peer(P2P_PEER_PREFIX + key, { config: p2pPeerConfig(), debug: 0 });
+    } catch (e) {
+      st.status = "error";
+      st.msg = "❌ 실시간 전송 대기를 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+      alLockRelease(key);
+      alRefreshUI();
+      return;
+    }
+    st.peer = peer;
+    peer.on("open", () => {
+      st.status = "waiting";
+      st.msg = "";
+      alRefreshUI();
+    });
+    peer.on("connection", (conn) => alHandleIncoming(key, conn));
+    peer.on("disconnected", () => {
+      if (st.peer !== peer) return;
+      st.status = "connecting";
+      st.msg = "⚠️ 전송 대기 연결이 잠시 끊겼어요. 다시 연결하는 중...";
+      alLockBeat(key);
+      alRefreshUI();
+      try { peer.reconnect(); } catch (e) { /* 무시 */ }
+    });
+    peer.on("error", (err) => {
+      if (st.peer !== peer) return;
+      const type = (err && err.type) || "";
+      if (type === "unavailable-id") {
+        try { peer.destroy(); } catch (e) { /* 무시 */ }
+        st.peer = null;
+        st.status = "owned";
+        st.nextTry = Date.now() + 12000;
+        st.msg = "🟡 다른 화면에서 이 키의 대기가 켜져 있어요. 그 화면을 끄면 자동으로 이어받아요.";
+        alLockRelease(key);
+        alRefreshUI();
+      } else if (type === "network" || type === "server-error" || type === "socket-error" || type === "socket-closed") {
+        try { peer.destroy(); } catch (e) { /* 무시 */ }
+        st.peer = null;
+        st.status = "error";
+        st.nextTry = Date.now() + 8000;
+        st.msg = "⚠️ 실시간 연결 서버에 접속하지 못했어요. 잠시 뒤 자동으로 다시 시도합니다.";
+        alLockRelease(key);
+        alRefreshUI();
+      } else if (type) {
+        st.msg = `⚠️ 실시간 연결 오류(${type}). ${(err && err.message) || ""}`;
+        alRefreshUI();
+      }
+    });
+  }
+
+  function alStopWait(key) {
+    const st = AL_LIVE[key];
+    if (st) {
+      try { if (st.peer) st.peer.destroy(); } catch (e) { /* 무시 */ }
+      delete AL_LIVE[key];
+    }
+    alLockRelease(key);
+    alRefreshUI();
+  }
+
+  // 다른 기기에서 접속했을 때: 6자리를 확인하고 최신 세이브를 보낸다
+  function alHandleIncoming(key, conn) {
+    const st = AL_LIVE[key];
+    let sent = false;
+    const sendSave = (wantKey) => {
+      if (String(wantKey || "") !== key) {
+        try { conn.send({ type: "codex-error", reason: "key" }); } catch (e) { /* 무시 */ }
+        try { conn.close(); } catch (e) { /* 무시 */ }
+        return;
+      }
+      if (sent) return;
+      const snap = alLiveSaveFor(key);
+      if (!snap) {
+        try { conn.send({ type: "codex-error", reason: "nokey" }); } catch (e) { /* 무시 */ }
+        return;
+      }
+      sent = true;
+      try {
+        conn.send({
+          type: "codex-save",
+          v: 1,
+          key: key,
+          code: snap.code,
+          username: snap.username,
+          nickname: snap.nickname,
+          level: snap.level,
+          tokens: snap.tokens,
+          at: new Date().toISOString()
+        });
+      } catch (e) {
+        sent = false;
+        if (st) { st.msg = "⚠️ 세이브 전송에 실패했어요. 상대 기기에서 다시 시도해 주세요."; alRefreshUI(); }
+        return;
+      }
+      if (st) {
+        st.status = "sending";
+        st.msg = `📡 ${key} — 다른 기기로 세이브 전송 중...`;
+      }
+      alRefreshUI();
+    };
+
+    conn.on("open", () => {
+      if (st) { st.msg = `📱 ${key} — 다른 기기에서 연결됐어요. 세이브를 준비하는 중...`; alRefreshUI(); }
+    });
+    conn.on("data", (msg) => {
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "codex-hello") { sendSave(msg.key); return; }
+      if (msg.type === "codex-ack") {
+        if (st) {
+          st.status = "waiting";
+          st.msg = `✅ ${key} — 다른 기기로 세이브 전송 완료! (${new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })})`;
+        }
+        alRefreshUI();
+        try { Sound.levelUp(); } catch (e) { /* 무시 */ }
+        setTimeout(() => { try { conn.close(); } catch (e) { /* 무시 */ } }, 900);
+      }
+    });
+    conn.on("close", () => {
+      if (st && st.status === "sending") { st.status = "waiting"; alRefreshUI(); }
+    });
+    conn.on("error", () => {
+      if (st) {
+        st.status = "waiting";
+        st.msg = `⚠️ ${key} — 전송 중 연결이 끊겼어요. 상대 기기에서 다시 시도해 주세요.`;
+        alRefreshUI();
+      }
+    });
+  }
+
+  function alSync() {
+    try {
+      const username = getCurrentUsername();
+      const enabled = alEnabledKeys();
+      Object.keys(AL_LIVE).forEach(k => {
+        const st = AL_LIVE[k];
+        const rec = loadRecoveryKeyStore().keys[k] || (st && st.rec) || null;
+        const mine = !!(rec && username && rec.username === username);
+        if (enabled.indexOf(k) === -1 || !mine) alStopWait(k);
+      });
+      if (username) {
+        enabled.forEach(k => {
+          const st = AL_LIVE[k];
+          const rec = loadRecoveryKeyStore().keys[k] || (st && st.rec) || null;
+          if (!rec || rec.username !== username) return;
+          if (st && st.peer) return;
+          if (st && st.nextTry && Date.now() < st.nextTry) return;
+          alStartWait(k);
+        });
+      }
+      alRefreshUI();
+    } catch (e) { console.warn("[AlwaysLogin] sync", e); }
+  }
+
+  function alTick() {
+    try {
+      Object.keys(AL_LIVE).forEach(k => { if (AL_LIVE[k] && AL_LIVE[k].peer) alLockBeat(k); });
+      alSync();
+    } catch (e) { /* 무시 */ }
+  }
+
+  function alInit() {
+    alSync();
+    if (!alTimer) alTimer = setInterval(alTick, ALWAYS_TICK_MS);
+    window.addEventListener("storage", (e) => {
+      const k = e && e.key;
+      if (k === ALWAYS_STORE || k === RECOVERY_KEY_STORE || k === AUTH_SESSION_KEY) alSync();
+    });
+    window.addEventListener("beforeunload", () => {
+      Object.keys(AL_LIVE).forEach(k => {
+        const st = AL_LIVE[k];
+        try { if (st && st.peer) st.peer.destroy(); } catch (e) { /* 무시 */ }
+        alLockRelease(k);
+      });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") alSync();
+    });
+  }
+
+  // 검증·안내용 상태 노출
+  window.CODEX_ALWAYS_LOGIN = {
+    status: function () {
+      const username = getCurrentUsername();
+      const key = alEnabledKeyOfUser(username);
+      return {
+        user: username,
+        key: key,
+        enabled: alEnabledKeys(),
+        live: Object.keys(AL_LIVE).map(k => ({ key: k, status: AL_LIVE[k].status, hasPeer: !!AL_LIVE[k].peer, msg: AL_LIVE[k].msg || "" })),
+        locked: (function () { const all = alLockRead(); const out = {}; Object.keys(all).forEach(k => { out[k] = all[k] && all[k].tab; }); return out; })()
+      };
+    },
+    sync: function () { alSync(); return window.CODEX_ALWAYS_LOGIN.status(); },
+    toggle: function () { window.toggleAlwaysLogin(); }
+  };
+
   function recordMilestone(label) {
     try {
       if (!state) return;
@@ -5215,8 +5790,8 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
       desc.textContent = (saveCodeModalMode === "export")
         ? "아래 코드를 전부 복사해서 메모장·메일 등 브라우저 밖에 보관하세요. 다른 기기의 [📥 세이브 코드로 복원]에 붙여넣으면 아이디·닉네임까지 그대로 이어집니다."
         : (user
-          ? `다른 기기에서 내보낸 세이브 코드를 붙여넣고 [복원 실행]을 누르세요. 코드에 담긴 계정(${user.nickname} / @${user.username}) 정보까지 함께 복원됩니다.\n🔑 이벤트 센터에서 만든 6자리 복구키(예: 481927)를 넣어도 됩니다 — 이 브라우저에 키가 있으면 바로, 없으면 보내는 기기의 이벤트 센터 📡 전송 대기에서 실시간으로 받아옵니다.`
-          : "새 기기예요? 폰에서 내보낸 세이브 코드를 붙여넣고 [복원 실행]을 누르세요. 이 기기에서 쓸 비밀번호만 정하면 계정까지 그대로 만들어집니다.\n🔑 6자리 복구키(예: 481927)를 넣으면, 보내는 기기의 이벤트 센터에서 📡 전송 대기를 켜 둔 동안 이 기기로 세이브를 바로 받아옵니다.");
+          ? `다른 기기에서 내보낸 세이브 코드를 붙여넣고 [복원 실행]을 누르세요. 코드에 담긴 계정(${user.nickname} / @${user.username}) 정보까지 함께 복원됩니다.\n🔑 6자리 복구키(예: 481927)만 넣어도 됩니다 — 이 브라우저에 키가 있으면 바로, 없으면 보내는 기기에서 📡 어디서든 로그인을 켜 둔 동안 실시간으로 받아옵니다.`
+          : "새 기기예요? 폰에서 내보낸 세이브 코드를 붙여넣고 [복원 실행]을 누르세요. 이 기기에서 쓸 비밀번호만 정하면 계정까지 그대로 만들어집니다.\n🔑 6자리 복구키(예: 481927)를 넣으면, 보내는 기기에서 📡 어디서든 로그인을 켜 둔 동안 이 기기로 세이브를 바로 받아옵니다.");
     }
     if (area) {
       area.value = (saveCodeModalMode === "export") ? (code || "") : "";
@@ -5455,7 +6030,7 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
 
     // 이 브라우저에 없는 키 → 다른 기기(이벤트 센터 전송 대기)에서 실시간으로 받아온다
     if (typeof say === "function") {
-      say("📡 다른 기기에서 세이브를 불러오는 중... 보내는 기기의 이벤트 센터 화면이 켜져 있어야 해요", "var(--cyan)");
+      say("📡 다른 기기에서 세이브를 불러오는 중... 보내는 기기의 게임(또는 이벤트 센터) 화면이 켜져 있어야 해요", "var(--cyan)");
     }
     let got = null;
     try {
@@ -7208,6 +7783,18 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
   //   version 값이 세이브의 noticeSeenVersion 과 다르면 접속 시 자동으로 한 번 뜹니다.
   // ==================================================
   const PATCH_NOTES = [
+    {
+      version: "2026.12.04a",
+      date: "2026-12-04",
+      title: "📡 어디서든 로그인 — 한 번 켜 두면 계속 유지",
+      items: [
+        "📡 게임 계정 창에 [📡 어디서든 로그인] 스위치가 생겼어요. 한 번만 켜 두면 설정이 브라우저에 저장되어 새로고침하거나 나중에 다시 게임을 열어도 그대로 켜져 있습니다.",
+        "🔑 스위치를 켜면 그 계정의 6자리 복구키가 없을 때 자동으로 하나 발급해 바로 보여 줍니다(이미 있으면 그 키를 그대로 사용).",
+        "🎮 이제 이벤트 센터에 따로 들어가 [전송 대기]를 켜지 않아도, 게임 화면만 열어 두면 다른 기기·브라우저의 로그인 창에서 6자리를 넣는 순간 최신 세이브가 전송됩니다(1:1 WebRTC 직접 연결, 서버에 세이브 저장 없음).",
+        "🔁 플레이 중 레벨·토큰이 바뀌어도 전송되는 세이브는 항상 최신 상태로 맞춰 줍니다. 대기 상태도 계정 창에서 바로 확인할 수 있어요.",
+        "🔐 기기 비밀번호·세이브 내보내기 비밀번호·관리자 비밀번호는 예전처럼 화면에 보여 주지 않습니다."
+      ]
+    },
     {
       version: "2026.11.21a",
       date: "2026-11-21",
@@ -10312,6 +10899,8 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
         switchAuthTab(hasUsers ? 'login' : 'register');
       }
     }
+    // 📡 어디서든 로그인 카드·대기 상태를 로그인 상태에 맞춰 갱신
+    try { alSync(); } catch (e) { /* 무시 */ }
   }
 
   window.handleOverlayBackdropClick = function(e) {
@@ -12027,6 +12616,8 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
     updateUI();
     renderAttendance();
     updateNoticeBadge();
+    // 📡 어디서든 로그인: 켜 둔 계정이면 게임 화면만으로도 전송 대기를 자동 재개
+    try { alInit(); } catch (e) { console.warn("[AlwaysLogin] init", e); }
     // 초기 로딩에도 확장 UI가 모두 그려지도록
     setTimeout(refreshNewUI, 60);
     // 이미 로그인된 상태로 접속했다면 새 공지를 한 번 띄웁니다.
@@ -12054,5 +12645,111 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
   window.addEventListener("error", e => console.warn("[CODEX Guard]", e.error || e.message));
 })();
 </script>
+
+<!-- PWA: Service Worker 등록 + 앱 설치 버튼 -->
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Service Worker ----------
+  //  · 게임 관리소(Codex-) iframe 임베드에서는 서비스워커를 등록하지 않는다(허브 오리진에 잘못된 sw.js 요청이 나가지 않게).
+  if ("serviceWorker" in navigator && window.self === window.top) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" })
+        .then((reg) => {
+          console.log("[PWA] Service Worker 등록 완료:", reg.scope);
+          reg.addEventListener("updatefound", () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", () => {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                console.log("[PWA] 새 버전 준비됨 - 다음 방문 시 자동 적용");
+              }
+            });
+          });
+        })
+        .catch((err) => console.warn("[PWA] Service Worker 등록 실패:", err));
+    });
+  }
+
+  // ---------- 설치 버튼 ----------
+  const btn = document.getElementById("pwaInstallBtn");
+  let deferredPrompt = null;
+
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: window-controls-overlay)").matches ||
+    window.navigator.standalone === true;
+
+  const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  let toastEl = null;
+  let toastTimer = null;
+  function pwaToast(html, ms) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.className = "pwa-toast";
+      document.body.appendChild(toastEl);
+    }
+    toastEl.innerHTML = html;
+    requestAnimationFrame(() => toastEl.classList.add("show"));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms || 4200);
+  }
+
+  function hideBtn() { if (btn) btn.classList.remove("show"); }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (isStandalone()) return;
+    if (btn) btn.classList.add("show");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    hideBtn();
+    pwaToast("📲 <b>설치 완료!</b> 홈 화면의 CODEX 아이콘으로 바로 실행할 수 있어요.");
+  });
+
+  window.pwaPromptInstall = async function () {
+    if (isStandalone()) {
+      pwaToast("이미 설치된 앱으로 실행 중이에요. 홈 화면의 <b>CODEX</b> 아이콘을 눌러 주세요.");
+      return;
+    }
+    if (isiOS) {
+      pwaToast("아이폰은 사파리 하단 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>를 눌러 설치해요.", 6500);
+      return;
+    }
+    if (!deferredPrompt) {
+      hideBtn();
+      pwaToast("브라우저 메뉴(⋮)의 <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>로 설치할 수 있어요.", 6500);
+      return;
+    }
+    try {
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      hideBtn();
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        pwaToast("📲 설치를 진행하고 있어요. 잠시만 기다려 주세요!");
+      }
+    } catch (err) {
+      console.warn("[PWA] 설치 프롬프트 오류:", err);
+      pwaToast("브라우저 메뉴(⋮)의 <b>앱 설치</b>로 설치할 수 있어요.", 6500);
+    }
+    deferredPrompt = null;
+    hideBtn();
+  };
+
+  // 이미 앱으로 실행 중이거나, 설치 이벤트를 지원하지 않는 브라우저는 버튼을 숨긴다
+  const onReady = () => { if (isStandalone()) hideBtn(); };
+  if (document.readyState === "complete") onReady();
+  else window.addEventListener("load", onReady);
+})();
+</script>
+
 </body>
 </html>
