@@ -1,9 +1,21 @@
 {
-  "generated_at": "2026-12-04T08:40:25+09:00",
-  "generated_at_kst": "2026-12-04 08:40 KST",
+  "generated_at": "2026-12-04T08:41:23+09:00",
+  "generated_at_kst": "2026-12-04 08:41 KST",
   "source": "클로버 작업 기록",
-  "count": 93,
+  "count": 94,
   "tasks": [
+    {
+      "id": "h20261204-477d5178",
+      "title": "⚔️ CODEX 어디서든 로그인 개발·배포",
+      "category": "웹 게임",
+      "state": "done",
+      "started_kst": "2026-12-04 08:19",
+      "finished_kst": "2026-12-04 08:41",
+      "elapsed_seconds": 1284,
+      "elapsed_text": "21분 24초",
+      "summary": "게임 계정 창의 [📡 어디서든 로그인] 한 번으로 6자리 복구키 로그인을 게임 화면만으로 유지·배포.",
+      "source": "handoff"
+    },
     {
       "id": "h20261204-1360cdda",
       "title": "☀️ 모닝 스캔",
