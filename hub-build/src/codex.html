@@ -5486,7 +5486,7 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
       alRefreshUI();
       return;
     }
-    const st = AL_LIVE[key] = { peer: null, status: "connecting", msg: "", rec: rec, nextTry: 0, starting: true };
+    const st = AL_LIVE[key] = { peer: null, status: "connecting", msg: "", rec: rec, nextTry: 0, fails: prev.fails || 0, stuck: 0, starting: true };
     alRefreshUI();
     try {
       await loadPeerJs();
@@ -5514,6 +5514,8 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
     peer.on("open", () => {
       st.status = "waiting";
       st.msg = "";
+      st.fails = 0;
+      st.stuck = 0;
       alRefreshUI();
     });
     peer.on("connection", (conn) => alHandleIncoming(key, conn));
@@ -5529,21 +5531,24 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
       if (st.peer !== peer) return;
       const type = (err && err.type) || "";
       if (type === "unavailable-id") {
+        // 대기 주소가 서버에 아직 정리 중이거나 다른 곳이 잡고 있는 경우 — 점점 길게 쉬었다가 다시 시도한다
         try { peer.destroy(); } catch (e) { /* 무시 */ }
         st.peer = null;
-        st.status = "owned";
-        st.nextTry = Date.now() + 12000;
-        st.msg = "🟡 다른 화면에서 이 키의 대기가 켜져 있어요. 그 화면을 끄면 자동으로 이어받아요.";
-        alLockRelease(key);
-        alRefreshUI();
-      } else if (type === "network" || type === "server-error" || type === "socket-error" || type === "socket-closed") {
-        try { peer.destroy(); } catch (e) { /* 무시 */ }
-        st.peer = null;
+        st.fails = (st.fails || 0) + 1;
+        const wait = Math.min(60000, 10000 * Math.pow(1.8, st.fails - 1));
+        st.nextTry = Date.now() + wait;
         st.status = "error";
-        st.nextTry = Date.now() + 8000;
-        st.msg = "⚠️ 실시간 연결 서버에 접속하지 못했어요. 잠시 뒤 자동으로 다시 시도합니다.";
-        alLockRelease(key);
+        st.msg = `🔄 이 키의 대기 주소를 다시 준비하는 중이에요(${Math.round(wait / 1000)}초 뒤 자동 재시도).`;
+        if (st.fails >= 4) { st.fails = 0; alLockRelease(key); }
         alRefreshUI();
+      } else if (type === "network" || type === "socket-error" || type === "socket-closed" || type === "server-error") {
+        // 일시적인 연결 끊김 — 객체를 버리지 않고(주소 유지) 다시 붙게 한다
+        st.status = "connecting";
+        st.msg = "🔄 실시간 연결이 잠시 끊겨 다시 연결하는 중...";
+        st.stuck = 0;
+        alLockBeat(key);
+        alRefreshUI();
+        setTimeout(() => { try { if (st.peer === peer) peer.reconnect(); } catch (e) { /* 무시 */ } }, 3000);
       } else if (type) {
         st.msg = `⚠️ 실시간 연결 오류(${type}). ${(err && err.message) || ""}`;
         alRefreshUI();
@@ -5656,7 +5661,24 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
 
   function alTick() {
     try {
-      Object.keys(AL_LIVE).forEach(k => { if (AL_LIVE[k] && AL_LIVE[k].peer) alLockBeat(k); });
+      Object.keys(AL_LIVE).forEach(k => {
+        const st = AL_LIVE[k];
+        if (!st || !st.peer) return;
+        if (st.status === "waiting" || st.status === "sending") { st.stuck = 0; alLockBeat(k); return; }
+        // 오래 연결되지 않으면 한 번 버리고 새로 맺는다
+        st.stuck = (st.stuck || 0) + 1;
+        if (st.stuck >= 10) {
+          try { st.peer.destroy(); } catch (e) { /* 무시 */ }
+          st.peer = null;
+          st.stuck = 0;
+          st.fails = (st.fails || 0) + 1;
+          st.nextTry = Date.now() + 15000;
+          st.status = "error";
+          st.msg = "🔄 전송 대기 연결을 새로 맺는 중이에요. 잠시 뒤 자동으로 다시 시도합니다.";
+        } else {
+          alLockBeat(k);
+        }
+      });
       alSync();
     } catch (e) { /* 무시 */ }
   }
