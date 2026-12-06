@@ -1828,14 +1828,17 @@ body.auth-locked #codexAuthOverlay {
   background: rgba(5, 7, 15, 0.88);
   backdrop-filter: blur(14px);
   display: none;
-  align-items: center;
+  align-items: flex-start;   /* 내용이 화면보다 길어도 위쪽부터 스크롤되도록 */
   justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   z-index: 10000;
   padding: 20px;
 }
 .auth-box {
   max-width: 460px;
   width: 100%;
+  margin: auto;             /* 공간이 남으면 가운데, 넘치면 여백 없이 스크롤 */
   background: linear-gradient(145deg, #161c32, #0d1222);
   border: 1px solid var(--panel-border);
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(123, 44, 191, 0.3);
@@ -2032,6 +2035,52 @@ body.auth-locked #codexAuthOverlay {
   line-height: 1;
 }
 .auth-close-x:hover { color: #fff; }
+
+/* 🔇 로그인 화면 음소거 — 게임 안 사운드 버튼과 같은 상태를 공유합니다. */
+.auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: -6px 0 10px;
+  padding-right: 40px; /* 우측 닫기(×) 버튼과 겹치지 않게 */
+}
+.auth-mute-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 245, 212, 0.45);
+  background: rgba(0, 245, 212, 0.12);
+  color: #d9fffb;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .12s ease;
+}
+.auth-mute-btn:hover { background: rgba(0, 245, 212, 0.22); border-color: rgba(0, 245, 212, 0.75); }
+.auth-mute-btn:active { transform: scale(0.97); }
+.auth-mute-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.auth-mute-btn.muted {
+  border-color: rgba(255, 84, 112, 0.6);
+  background: rgba(255, 84, 112, 0.16);
+  color: #ffd7de;
+}
+.auth-mute-btn.muted:hover { background: rgba(255, 84, 112, 0.26); border-color: rgba(255, 84, 112, 0.85); }
+.tool-btn.muted {
+  background: rgba(255, 84, 112, 0.16);
+  border-color: rgba(255, 84, 112, 0.5);
+  color: #ffd7de;
+}
+@media (max-width: 400px) {
+  .auth-mute-btn { min-height: 42px; padding: 9px 14px; }
+}
 
 .account-info-card {
   background: rgba(0, 0, 0, 0.35);
@@ -3466,7 +3515,7 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
   </section>
 
   <footer>
-    CODEX • Endless Dimension Evolution | v2026.12.04a · 📡 6자리 실시간 기기 전송 · 어디서든 로그인 | Designed &amp; Powered by Pickle Agent
+    CODEX • Endless Dimension Evolution | v2026.12.06a · 📡 6자리 실시간 기기 전송 · 어디서든 로그인 | Designed &amp; Powered by Pickle Agent
   </footer>
 </div>
 
@@ -3548,6 +3597,10 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
 <div id="codexAuthOverlay" onclick="handleOverlayBackdropClick(event)">
   <div class="auth-box">
     <button class="auth-close-x" id="authCloseBtn" onclick="closeAuthModal()" title="닫기">&times;</button>
+    <!-- 🔇 로그인 화면에서도 바로 음소거 (게임 안 사운드 버튼과 하나로 동작) -->
+    <div class="auth-topbar">
+      <button type="button" id="authMuteBtn" class="auth-mute-btn" onclick="toggleSound()" aria-pressed="false" title="로그인·게임 소리 모두 끄기"><span aria-hidden="true">🔊</span><span>소리 켜짐</span></button>
+    </div>
     <div class="auth-title" id="authTitle">🔒 차원 입장 게이트</div>
     <div class="auth-subtitle" id="authSubtitle">회원가입 또는 로그인 후 CODEX 세계에 입장할 수 있습니다.</div>
     <div id="authLockNotice" class="auth-lock-banner">🔒 회원가입을 해야 게임을 플레이할 수 있습니다.</div>
@@ -3869,8 +3922,41 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
   }
 
   // 1. Web Audio 사운드 시스템
-  let soundEnabled = true;
+  //  · 음소거 상태는 로그인 화면과 게임 안이 하나로 공유되고, 새로고침·재접속에도 유지됩니다.
+  const SOUND_PREF_KEY = "codex_sound_enabled_v1";
+  function soundReadPref() {
+    try {
+      const v = localStorage.getItem(SOUND_PREF_KEY);
+      if (v === "0") return false;
+      if (v === "1") return true;
+    } catch (e) { /* 저장소를 못 쓰는 환경은 소리 켜짐으로 시작 */ }
+    return true;
+  }
+  function soundWritePref(on) {
+    try { localStorage.setItem(SOUND_PREF_KEY, on ? "1" : "0"); } catch (e) { /* 무시 */ }
+  }
+  let soundEnabled = soundReadPref();
   let audioCtx = null;
+  // 로그인 화면 버튼과 헤더 사운드 버튼을 같은 상태로 맞춥니다.
+  function soundApplyUI() {
+    const btn = document.getElementById("soundToggleBtn");
+    if (btn) {
+      btn.textContent = soundEnabled ? "🔊 사운드 ON" : "🔇 사운드 OFF";
+      btn.classList.toggle("muted", !soundEnabled);
+      btn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+      btn.title = soundEnabled ? "게임 소리 끄기" : "게임 소리 켜기";
+    }
+    const authBtn = document.getElementById("authMuteBtn");
+    if (authBtn) {
+      authBtn.innerHTML = soundEnabled
+        ? '<span aria-hidden="true">🔊</span><span>소리 켜짐</span>'
+        : '<span aria-hidden="true">🔇</span><span>음소거 중</span>';
+      authBtn.classList.toggle("muted", !soundEnabled);
+      authBtn.setAttribute("aria-pressed", soundEnabled ? "false" : "true");
+      authBtn.setAttribute("aria-label", soundEnabled ? "로그인·게임 소리 음소거하기" : "로그인·게임 소리 켜기");
+      authBtn.title = soundEnabled ? "로그인·게임 소리 모두 끄기" : "로그인·게임 소리 모두 켜기";
+    }
+  }
   function initAudio() {
     if (!audioCtx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -4006,10 +4092,17 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
 
   window.toggleSound = function() {
     soundEnabled = !soundEnabled;
-    const btn = document.getElementById("soundToggleBtn");
-    if (btn) btn.textContent = soundEnabled ? "🔊 사운드 ON" : "🔇 사운드 OFF";
+    soundWritePref(soundEnabled);
+    soundApplyUI();
     if (soundEnabled) Sound.click();
   };
+
+  // 다른 탭·창에서 바꾼 음소거 상태도 즉시 따라갑니다.
+  window.addEventListener("storage", e => {
+    if (!e || e.key !== SOUND_PREF_KEY) return;
+    soundEnabled = e.newValue !== "0";
+    soundApplyUI();
+  });
 
   // 2. 50개 고유 직업 DB (이름, 아이콘, 등급, 스탯 보너스, 설명)
   const JOBS = [
@@ -7806,6 +7899,18 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
   // ==================================================
   const PATCH_NOTES = [
     {
+      version: "2026.12.06a",
+      date: "2026-12-06",
+      title: "🔇 로그인 화면부터 음소거 — 로그인 소리·게임 소리까지 한 번에",
+      items: [
+        "🔇 차원 입장 게이트(로그인 화면) 위쪽에 음소거 버튼이 생겼어요. 로그인하기 전에 미리 소리를 끌 수 있습니다.",
+        "🎵 로그인 화면 버튼과 게임 안 [사운드] 버튼이 하나로 연결돼요. 어느 쪽에서 끄거나 켜도 두 곳이 같이 바뀝니다.",
+        "🔑 음소거를 켜고 로그인하면 웅장한 입장음·버튼 효과음·전투음·레벨업음까지 전부 조용해지고, 게임에 들어가도 그대로 유지됩니다.",
+        "💾 설정이 브라우저에 저장되어 새로고침·재접속해도 음소거 상태가 그대로 남아요. 다른 탭에서 바꿔도 바로 따라갑니다.",
+        "📱 폰 화면에서도 로그인 화면 맨 위에 있어 바로 누를 수 있고, 로그인 창이 화면보다 길 때는 위아래로 스크롤되게 정리했어요."
+      ]
+    },
+    {
       version: "2026.12.04a",
       date: "2026-12-04",
       title: "📡 어디서든 로그인 — 한 번 켜 두면 계속 유지",
@@ -10923,6 +11028,8 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
     }
     // 📡 어디서든 로그인 카드·대기 상태를 로그인 상태에 맞춰 갱신
     try { alSync(); } catch (e) { /* 무시 */ }
+    // 로그인 화면 음소거 버튼·헤더 사운드 버튼을 현재 설정에 맞춤
+    try { soundApplyUI(); } catch (e) { /* 무시 */ }
   }
 
   window.handleOverlayBackdropClick = function(e) {
@@ -10936,6 +11043,8 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
     const overlay = document.getElementById("codexAuthOverlay");
     if (!overlay) return;
     overlay.style.display = "flex";
+    try { soundApplyUI(); } catch (e) { /* 무시 */ }
+    try { overlay.scrollTop = 0; } catch (e) { /* 무시 */ }
     const user = getCurrentUser();
     if (user && initialTab !== 'register' && initialTab !== 'login') {
       switchAuthTab('account');
@@ -10986,6 +11095,9 @@ button.attend-claim-btn:disabled { background: rgba(255,255,255,.09); color: #8b
   window.switchAuthTab = function(tab) {
     Sound.click();
     clearAuthMsgs();
+    // 긴 화면에서 아래로 내려가 있던 위치를 위로 돌려 로그인·음소거 버튼이 보이게
+    const ov = document.getElementById("codexAuthOverlay");
+    if (ov) ov.scrollTop = 0;
     const tabLogin = document.getElementById("authTabBtnLogin");
     const tabReg = document.getElementById("authTabBtnRegister");
     const tabAcc = document.getElementById("authTabBtnAccount");
