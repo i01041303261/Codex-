@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T15:29:00+09:00",
-  "generated_at_kst": "2026-12-06 15:29 KST",
+  "generated_at": "2026-12-06T15:30:00+09:00",
+  "generated_at_kst": "2026-12-06 15:30 KST",
   "source": "클로버 작업 기록",
   "count": 102,
   "tasks": [
@@ -10,9 +10,9 @@
       "category": "웹 게임",
       "state": "done",
       "started_kst": "2026-12-06 15:08",
-      "finished_kst": "2026-12-06 15:29",
-      "elapsed_seconds": 1260,
-      "elapsed_text": "21분 0초",
+      "finished_kst": "2026-12-06 15:30",
+      "elapsed_seconds": 1320,
+      "elapsed_text": "22분 0초",
       "summary": "로그인 화면부터 음소거 버튼을 넣고 로그인음·게임 소리를 하나의 저장되는 설정으로 묶어 배포.",
       "source": "handoff"
     },
