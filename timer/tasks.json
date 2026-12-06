@@ -11,8 +11,8 @@
       "state": "done",
       "started_kst": "2026-12-06 15:08",
       "finished_kst": "2026-12-06 15:29",
-      "elapsed_seconds": 1248,
-      "elapsed_text": "20분 48초",
+      "elapsed_seconds": 1260,
+      "elapsed_text": "21분 0초",
       "summary": "로그인 화면부터 음소거 버튼을 넣고 로그인음·게임 소리를 하나의 저장되는 설정으로 묶어 배포.",
       "source": "handoff"
     },
