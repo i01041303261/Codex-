@@ -3825,6 +3825,7 @@ function cardFire(id, opts) {
   const cp = cardPower(c);
   resolveCard(cp, { el: el, mul: mul });
   gainOD(12);
+  if (cardStar(id) >= 5) gainOD(10);
   const cb = prevEl ? COMBO[prevEl + '>' + el] : null;
   if (cb) triggerCombo(cb, cp, el, mul);
   updateChain();
@@ -3998,7 +3999,7 @@ function resolveCard(c, opts) {
   const hit = (f, val, extra) => {
     if (!B || !f || f.hp <= 0) return;
     dealDmg(f, val, Object.assign({ el: el, mul: mul }, extra || {}));
-    hitShield(f, 1, el);
+    hitShield(f, 1 + (cardStar(c.id) >= 3 ? 1 : 0), el);
   };
   switch (c.eff) {
     case 'dmg': {
@@ -4630,8 +4631,10 @@ function renderMana() {
   for (let i = 0; i < total; i++) {
     html += '<i class="orb' + (i < p.mana ? ' on' : '') + (i >= p.manaMax ? ' bonus' : '') + '"></i>';
   }
-  html += '</div><div class="mnum"><b>' + p.mana + '</b><span>/' + p.manaMax + '</span>' +
-    (p.mana > p.manaMax ? ' <em style="font-style:normal;color:#ffd45e">+' + (p.mana - p.manaMax) + '</em>' : '') + ' 마나</div>';
+  html += '</div><div class="mnum"><b>' + p.mana + '</b>' +
+    (p.mana > p.manaMax
+      ? '<span> 마나 <em style="font-style:normal;color:#ffd45e">+' + (p.mana - p.manaMax) + '</em></span>'
+      : '<span>/' + p.manaMax + ' 마나</span>') + '</div>';
   el.innerHTML = html;
 }
 function renderHand() {
@@ -6430,6 +6433,7 @@ function showCardDetail(id) {
     '<div class="up-bar"><i style="width:' + Math.min(100, own / need * 100) + '%"></i></div>' +
     '<p class="center tiny muted" style="margin:0 0 10px">중복 ' + own + ' / ' + need + '장 · 위력 ' + cp.val +
     (canUp ? ' → <b style="color:#ffe9a8">' + nextVal + '</b> (Lv.' + (lv + 1) + ')' : '') + '</p>' +
+    '<p class="center tiny" style="margin:-4px 0 10px;color:#9d8dbd">각성 보정 위력 +' + Math.round((star - 1) * 12) + '% · 3★ 약점 실드 타격 +1 · 5★ EX 게이지 +10</p>' +
     '<div class="mbtns" id="detailBtns"></div>' +
     '<div class="mbtns"><button class="btn ghost sm" data-close>닫기</button></div>');
   const holder = m.querySelector('#detailCard');
