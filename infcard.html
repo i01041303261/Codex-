@@ -627,6 +627,123 @@ canvas{display:block}
   .b-mana .orb{width:11px;height:14px}
   .cin-cards.many{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 }
+
+/* ════════════════ 9 · v4 · 100배 업그레이드 ════════════════ */
+/* ── 희귀도 오라 / 홀로그램 ── */
+.card{--rc:#9aa3bd}
+.card.r-일반{--rc:#9aa3bd}
+.card.r-희귀{--rc:#4fb6ff}
+.card.r-영웅{--rc:#b06bff}
+.card.r-전설{--rc:#ffc44d}
+.card.r-신화{--rc:#ff5f9e}
+.card.r-희귀{box-shadow:0 0 0 1px rgba(79,182,255,.32),0 0 14px rgba(79,182,255,.16),0 6px 16px rgba(0,0,0,.45)}
+.card.r-영웅{box-shadow:0 0 0 1px rgba(176,107,255,.42),0 0 18px rgba(176,107,255,.26),0 6px 16px rgba(0,0,0,.45)}
+.card.r-전설{box-shadow:0 0 0 1px rgba(255,196,77,.6),0 0 24px rgba(255,196,77,.32),0 6px 16px rgba(0,0,0,.45)}
+.card.r-신화{box-shadow:0 0 0 1px rgba(255,95,158,.7),0 0 26px rgba(255,95,158,.4),0 0 48px rgba(255,215,120,.2),0 6px 16px rgba(0,0,0,.45)}
+.card.r-전설:hover{box-shadow:0 0 0 1px rgba(255,214,120,.85),0 0 34px rgba(255,196,77,.5),0 12px 24px rgba(0,0,0,.55)}
+.card.r-신화:hover{box-shadow:0 0 0 1px rgba(255,150,200,.9),0 0 38px rgba(255,95,158,.55),0 12px 24px rgba(0,0,0,.55)}
+.holo{position:absolute;inset:-30%;pointer-events:none;z-index:2;mix-blend-mode:screen;opacity:.3;
+  background:conic-gradient(from 0deg,transparent 0 22%,rgba(255,120,200,.5) 30%,rgba(120,220,255,.5) 40%,rgba(255,244,170,.55) 50%,rgba(150,255,200,.35) 58%,transparent 68% 100%);
+  animation:holoSpin 9s linear infinite;filter:blur(8px)}
+@keyframes holoSpin{to{transform:rotate(360deg)}}
+.card.r-신화 .holo{opacity:.45;animation-duration:5.5s}
+.card .sparkle{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff,0 0 14px var(--rc);pointer-events:none;z-index:3;animation:spk 2.8s ease-in-out infinite}
+@keyframes spk{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.15)}}
+.hcard.r-전설:not(.ready){box-shadow:0 0 0 1px rgba(255,196,77,.5),0 0 13px rgba(255,196,77,.22)}
+.hcard.r-신화:not(.ready){box-shadow:0 0 0 1px rgba(255,95,158,.62),0 0 17px rgba(255,95,158,.3)}
+
+/* ── 전투 상단 진행 바 ── */
+.b-top{position:relative}
+.b-prog{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:rgba(255,255,255,.07);z-index:2}
+.b-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a5cff,#f5c96a);box-shadow:0 0 8px rgba(245,201,106,.8);transition:width .45s var(--ease)}
+.b-prog b{position:absolute;right:8px;top:-11px;font-size:8.5px;letter-spacing:1px;color:#c9b6e8;text-shadow:0 1px 3px #000;font-weight:800}
+.b-prog.boss i{background:linear-gradient(90deg,#ff2a4a,#ffb03a);box-shadow:0 0 10px rgba(255,58,90,.9)}
+.icobtn.gdbtn{font-size:14px}
+#btnSpeed.onFast{color:#ffe9a8;border-color:rgba(255,196,77,.55);box-shadow:0 0 10px rgba(255,196,77,.3)}
+
+/* ── 상태 칩 / 콤보 힌트 ── */
+.status-strip{position:absolute;left:8px;bottom:7px;display:flex;gap:4px;flex-wrap:wrap;max-width:88%;z-index:5;pointer-events:auto}
+.status-strip .schip{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:7px;
+  background:rgba(4,2,10,.74);border:1px solid rgba(255,255,255,.14);color:#e8e0ff;text-shadow:0 1px 2px #000;cursor:pointer}
+.status-strip .schip.buff{border-color:rgba(255,196,77,.55);color:#ffe9a8}
+.status-strip .schip.debuff{border-color:rgba(154,224,112,.5);color:#c8f0a0}
+.status-strip .schip.chain{border-color:rgba(176,123,255,.6);color:#e2c8ff;box-shadow:0 0 12px rgba(176,123,255,.35)}
+.status-strip .schip.turn{border-color:rgba(255,255,255,.28);color:#fff}
+.combo-hint{position:absolute;right:8px;bottom:8px;z-index:5;pointer-events:none;display:none;
+  font-size:10.5px;font-weight:800;color:#fff2c8;padding:4px 9px;border-radius:9px;max-width:62%;text-align:right;
+  background:linear-gradient(135deg,rgba(90,20,120,.92),rgba(20,8,40,.94));border:1px solid rgba(255,196,77,.5);
+  box-shadow:0 0 16px rgba(255,196,77,.28);animation:comboIn .3s var(--ease)}
+.combo-hint.on{display:block}
+.combo-hint b{color:#ffd45e}
+@keyframes comboIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── 보스 경고 강화 ── */
+.boss-warn .wtag{font-size:9.5px;letter-spacing:4px;color:#ffd0d8;border:1px solid rgba(255,84,104,.55);padding:2px 9px;border-radius:20px;background:rgba(60,0,12,.6)}
+.boss-warn em{font-style:normal;font-size:10.5px;letter-spacing:2px;color:#ff9aa8;opacity:.9}
+
+/* ── 도감 필터 ── */
+.filter-row{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0 2px}
+.fchip{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#b8a8d8;cursor:pointer;transition:.15s;white-space:nowrap}
+.fchip.on{background:linear-gradient(180deg,rgba(245,201,106,.26),rgba(245,201,106,.1));border-color:rgba(245,201,106,.65);color:#ffe9a8;box-shadow:0 0 10px rgba(245,201,106,.2)}
+.fchip .n{opacity:.6;font-size:9px;margin-left:2px}
+.frow-label{font-size:9.5px;letter-spacing:2px;color:#8a7aa8;font-weight:800;margin-top:7px}
+.dex-empty{grid-column:1/-1;text-align:center;padding:24px;color:#8a7aa8;font-size:12px}
+
+/* ── 덱 시너지 ── */
+.synergy{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px;padding:9px 11px;border-radius:12px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.07)}
+.syn-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.syn-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.syn-combo{font-size:10.5px;padding:3px 8px;border-radius:8px;background:linear-gradient(135deg,rgba(176,123,255,.18),rgba(79,182,255,.12));border:1px solid rgba(176,123,255,.4);color:#e6d6ff}
+.syn-combo b{color:#ffd45e}
+.syn-note{font-size:10.5px;color:#9a89bb;line-height:1.5}
+
+/* ── 강화 게이지 ── */
+.up-bar{height:5px;border-radius:5px;background:rgba(0,0,0,.5);margin:7px 0;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.up-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a5cff,#f5c96a)}
+
+/* ── 업적 ── */
+.ach-toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-18px);z-index:90;opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:9px;padding:9px 15px;border-radius:14px;max-width:88vw;
+  background:linear-gradient(135deg,rgba(60,26,90,.97),rgba(18,8,34,.97));border:1px solid rgba(245,201,106,.6);
+  box-shadow:0 0 26px rgba(165,110,255,.45),0 12px 30px rgba(0,0,0,.6);transition:opacity .3s,transform .3s}
+.ach-toast.on{opacity:1;transform:translate(-50%,0)}
+.ach-toast .ai{font-size:22px}
+.ach-toast b{display:block;font-size:12.5px;color:#ffe9a8}
+.ach-toast span{display:block;font-size:10.5px;color:#cfc0ee}
+.ach-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ach-item{display:flex;gap:9px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.07)}
+.ach-item.done{border-color:rgba(245,201,106,.4);background:linear-gradient(135deg,rgba(245,201,106,.12),rgba(0,0,0,.2))}
+.ach-item .ai{font-size:17px;filter:grayscale(1);opacity:.5}
+.ach-item.done .ai{filter:none;opacity:1}
+.ach-item b{display:block;font-size:11.5px;color:#efe6ff}
+.ach-item span{display:block;font-size:10px;color:#9d8dbd}
+.ach-item .st{margin-left:auto;font-size:10px;font-weight:900;color:#ffd45e}
+
+/* ── 승리 별점 ── */
+.stars3{display:flex;gap:7px;justify-content:center;margin:2px 0 9px}
+.stars3 i{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:25px;color:rgba(255,255,255,.16);font-style:normal;opacity:0;transform:scale(.5)}
+.stars3 i.on{color:#ffd45e;text-shadow:0 0 14px rgba(255,196,77,.9);animation:starPop .55s var(--ease) forwards}
+@keyframes starPop{0%{transform:scale(.4) rotate(-40deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.stars3 i:nth-child(2){animation-delay:.16s}
+.stars3 i:nth-child(3){animation-delay:.32s}
+
+/* ── 가이드 모달 ── */
+.guide-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11.5px;margin-top:6px}
+.guide-row .el{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:7px;border:1px solid}
+.guide-row .lb{font-size:9.5px;letter-spacing:1.5px;color:#8a7aa8;font-weight:800;min-width:52px}
+.guide-sec{font-size:9.5px;letter-spacing:2px;color:#c9b6e8;font-weight:900;margin:12px 0 2px}
+
+@media (max-width:430px){
+  .status-strip .schip{font-size:9px;padding:2px 5px}
+  .combo-hint{font-size:9.5px;max-width:58%}
+  .b-prog b{display:none}
+  .icobtn.gdbtn{font-size:12px}
+  .stars3 i{width:26px;height:26px;font-size:21px}
+}
+@media (max-width:360px){
+  .status-strip .schip{font-size:8.5px;padding:1px 4px}
+  .combo-hint{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -697,9 +814,11 @@ canvas{display:block}
     <div class="b-top">
       <button class="icobtn" id="btnQuit">✕</button>
       <div class="bt"><b id="bTitle">1-1 시작의 초원</b><span id="bSub">스테이지</span></div>
+      <button class="icobtn gdbtn" id="btnGuide" title="상성·콤보 가이드">📖</button>
       <button class="icobtn" id="btnSpeed">1×</button>
       <button class="icobtn" id="btnAuto">AUTO</button>
       <button class="icobtn" id="btnMute">🔊</button>
+      <div class="b-prog" id="bProg"><i id="bProgFill"></i></div>
     </div>
     <div class="b-field" id="fieldWrap">
       <canvas id="field" width="400" height="300"></canvas>
@@ -710,6 +829,8 @@ canvas{display:block}
       <div class="break-banner" id="breakBanner"></div>
       <div class="excut" id="exCut"><div class="exrays"></div><div class="exword">OVERDRIVE</div><div class="exsub">무한의 일격</div></div>
       <div class="boss-warn" id="bossWarn"></div>
+      <div class="status-strip" id="statusStrip"></div>
+      <div class="combo-hint" id="comboHint"></div>
       <div id="guideBox"></div>
       <button class="tut-skip" id="btnTutSkip" style="display:none">건너뛰기</button>
     </div>
@@ -789,11 +910,12 @@ const SAVE_KEY = 'infiniteLordSave_v1';
 let S = null;
 function newSave() {
   return {
-    v: 2, name: '', starter: null, gold: 300, shard: 30, keys: 0,
+    v: 3, name: '', starter: null, gold: 300, shard: 30, keys: 0,
     cards: {}, lv: {}, dex: {}, deck: [],
     prog: { c: 0, s: 0 }, wins: 0, plays: 0,
     arenaPts: 0, arenaWins: 0, arenaLoses: 0, arenaTier: 0,
-    tutDone: false, muted: false, pity: 0, totalPulls: 0, bestRare: -1, created: Date.now()
+    tutDone: false, muted: false, pity: 0, totalPulls: 0, bestRare: -1, created: Date.now(),
+    ach: {}, stars: {}, speed: 1, bgm: true
   };
 }
 function normalizeSave(d) {
@@ -808,6 +930,10 @@ function normalizeSave(d) {
   out.gold = Math.max(0, +out.gold || 0); out.shard = Math.max(0, +out.shard || 0);
   out.pity = Math.max(0, +out.pity || 0); out.totalPulls = Math.max(0, +out.totalPulls || 0);
   out.bestRare = (typeof d.bestRare === 'number') ? d.bestRare : -1;
+  out.ach = (d.ach && typeof d.ach === 'object') ? d.ach : {};
+  out.stars = (d.stars && typeof d.stars === 'object') ? d.stars : {};
+  out.speed = [1, 2, 3].indexOf(+d.speed) >= 0 ? +d.speed : 1;
+  out.bgm = d.bgm === false ? false : true;
   return out;
 }
 function loadSave() { try { const d = localStorage.getItem(SAVE_KEY); return d ? JSON.parse(d) : null; } catch (e) { return null; } }
@@ -924,6 +1050,32 @@ const SFX = (() => {
     src.connect(f).connect(g).connect(master);
     src.start(t0); src.stop(t0 + dur + .05);
   }
+  /* ── BGM · 저음 패드 + 느린 아르페지오 (아주 작게) ── */
+  let bgmTimer = null, bgmStep = 0, bgmWanted = false;
+  const BGM_PROG = [
+    [220.00, 261.63, 329.63], [174.61, 220.00, 261.63],
+    [196.00, 246.94, 293.66], [164.81, 196.00, 246.94]
+  ];
+  function bgmBar() {
+    if (!bgmWanted) return;
+    const a = ac(); if (!a || muted) return;
+    const ch = BGM_PROG[bgmStep % 4];
+    ch.forEach((f, i) => tone(f, 4.6, { type: 'sine', vol: .022, attack: 1.3, at: i * .08 }));
+    tone(ch[0] / 2, 4.8, { type: 'triangle', vol: .016, attack: 1.1 });
+    const arp = [ch[0] * 2, ch[2] * 2, ch[1] * 2, ch[2] * 2];
+    arp.forEach((f, i) => tone(f, 1.2, { type: 'sine', vol: .009, attack: .25, at: .7 + i * .95 }));
+    bgmStep++;
+  }
+  const bgm = {
+    start() {
+      bgmWanted = true;
+      if (bgmTimer) return;
+      bgmBar();
+      bgmTimer = setInterval(bgmBar, 4400);
+    },
+    stop() { bgmWanted = false; if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } },
+    isOn() { return bgmWanted; }
+  };
   const api = {
     unlock: () => { ac(); },
     setMute: m => { muted = !!m; },
@@ -984,7 +1136,12 @@ const SFX = (() => {
     rainbow: () => {
       [392, 494, 587, 784, 988, 1175, 1568].forEach((f, i) => tone(f, .7, { type: 'sine', vol: .06, at: i * .08 }));
       noise(1.4, { vol: .06, type: 'highpass', freq: 4200, at: .4 });
-    }
+    },
+    weak: () => { tone(1180, .12, { type: 'triangle', vol: .07, to: 1760 }); tone(1760, .16, { type: 'sine', vol: .045, at: .05 }); noise(.1, { vol: .07, type: 'highpass', freq: 3600 }); },
+    impact: () => { noise(.26, { vol: .2, freq: 1100, sweep: 160 }); tone(90, .24, { type: 'sawtooth', vol: .12, to: 38 }); tone(520, .1, { type: 'square', vol: .04, at: .01 }); },
+    levelup: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .34, { type: 'triangle', vol: .07, at: i * .075 })); noise(.4, { vol: .05, type: 'highpass', freq: 4200, at: .15 }); },
+    ach: () => { [659, 880, 1046, 1318, 1568].forEach((f, i) => tone(f, .5, { type: 'sine', vol: .06, at: i * .09 })); tone(440, .9, { type: 'triangle', vol: .035, at: .1 }); },
+    bgm: bgm
   };
   return api;
 })();
@@ -2200,6 +2357,30 @@ function drawElementMotes(g, card, X, Y, W, H) {
   }
   g.restore();
 }
+function paintHolo(g, x, y, w, h, order) {
+  // v4 · 전설·신화 카드의 홀로그램 밴드 + 미세 스캔라인
+  if (order < 3) return;
+  g.save();
+  rr(g, x, y, w, h, 9); g.clip();
+  g.globalCompositeOperation = 'lighter';
+  const cA = order >= 4 ? '#ff8ad0' : '#ffe08a';
+  const cB = order >= 4 ? '#8ae0ff' : '#fff3c0';
+  const cC = order >= 4 ? '#ffe08a' : '#ffd0e6';
+  const bands = order >= 4 ? 4 : 3;
+  for (let i = 0; i < bands; i++) {
+    const x0 = x - w * .1 + i * (w / bands) * .92;
+    const grd = g.createLinearGradient(x0, y, x0 + w * .22, y + h);
+    grd.addColorStop(0, hexA(cA, 0)); grd.addColorStop(.45, hexA(cA, order >= 4 ? .17 : .12));
+    grd.addColorStop(.62, hexA(cB, order >= 4 ? .15 : .1)); grd.addColorStop(1, hexA(cC, 0));
+    g.fillStyle = grd;
+    g.beginPath();
+    g.moveTo(x0, y); g.lineTo(x0 + w * .07, y); g.lineTo(x0 + w * .24, y + h); g.lineTo(x0 + w * .17, y + h);
+    g.closePath(); g.fill();
+  }
+  g.fillStyle = 'rgba(255,255,255,.03)';
+  for (let yy = y + 3; yy < y + h; yy += 5) g.fillRect(x, yy, w, .8);
+  g.restore();
+}
 function wrapLines(g, text, maxW, font, maxLines) {
   g.font = font;
   const lines = []; let cur = '';
@@ -2246,6 +2427,7 @@ function drawCardFace(canvas, card, opts) {
     frame2.addColorStop(0, shade(col, 40)); frame2.addColorStop(.5, col); frame2.addColorStop(1, shade(col, -30));
     g.strokeStyle = frame2; g.lineWidth = 2.6; rr(g, 2, 2, 216, 296, 12); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = .7; rr(g, 5.5, 5.5, 209, 289, 10); g.stroke();
+    paintHolo(g, 4, 4, 212, 292, R.order);
     [[11, 11], [209, 11], [11, 289], [209, 289]].forEach(([cx, cy]) => {
       g.save(); g.translate(cx, cy); g.rotate(Math.PI / 4);
       g.fillStyle = col; g.fillRect(-2.2, -2.2, 4.4, 4.4);
@@ -2289,6 +2471,7 @@ function drawCardFace(canvas, card, opts) {
   const lineG = g.createLinearGradient(8, 0, 212, 0);
   lineG.addColorStop(0, hexA(col, 0)); lineG.addColorStop(.5, hexA(col, .9)); lineG.addColorStop(1, hexA(col, 0));
   g.fillStyle = lineG; g.fillRect(8, 206, 204, 1.4);
+  paintHolo(g, 8, 8, 204, 196, R.order);
   g.textAlign = 'center';
   // 이름
   const nameFont = card.name.length > 10 ? '900 14px ' : '900 15.5px ';
@@ -2404,6 +2587,16 @@ function cardEl(card, opts) {
   cv.width = 220; cv.height = 300;
   d.appendChild(cv);
   if (opts.foil !== false) { const f = document.createElement('div'); f.className = 'foil'; d.appendChild(f); }
+  if (R.order >= 3) {
+    const h = document.createElement('div'); h.className = 'holo'; d.appendChild(h);
+    for (let i = 0; i < 3; i++) {
+      const sp = document.createElement('div'); sp.className = 'sparkle';
+      sp.style.left = (10 + Math.random() * 78).toFixed(1) + '%';
+      sp.style.top = (6 + Math.random() * 58).toFixed(1) + '%';
+      sp.style.animationDelay = (i * .9 + Math.random() * .7).toFixed(2) + 's';
+      d.appendChild(sp);
+    }
+  }
   drawCardFace(cv, cp, { lv: cardLv(card.id), compact: !!opts.compact });
   if (opts.lv) { const b = document.createElement('div'); b.className = 'badge-lv'; b.textContent = 'Lv.' + cardLv(card.id); d.appendChild(b); }
   if (opts.dup && (S.cards[card.id] || 0) > 1) { const b = document.createElement('div'); b.className = 'badge-dup'; b.textContent = '×' + S.cards[card.id]; d.appendChild(b); }
@@ -3092,8 +3285,8 @@ function newBattle(cfg) {
   B = {
     cfg: cfg, turn: 1, phase: 'intro', hand: [], deck: [], pile: [],
     player: { maxhp: baseHp, hp: baseHp, block: 0, atkBuff: 0, pois: 0, poisT: 0, mana: 4, manaMax: 4, od: 0 },
-    foes: [], log: [], pops: [], parts: [], rings: [], slashes: [], beams: [], amb: [],
-    shake: 0, flash: 0, flashCol: '#ff5a6e', speed: 1,
+    foes: [], log: [], pops: [], parts: [], rings: [], slashes: [], beams: [], amb: [], amb2: [],
+    shake: 0, flash: 0, flashCol: '#ff5a6e', speed: 1, bossPulse: 0,
     chain: 0, lastEl: null, combo: null, target: 0,
     auto: false, autoTimer: null,
     hero: { flash: 0, lunge: null, cast: 0 }, cast: null, intro: 1.0, boss: false,
@@ -3131,13 +3324,18 @@ function newBattle(cfg) {
   startTurn(true);
   if (B.boss) {
     const b = B.foes.find(f => f.boss);
-    showBossWarn(b ? b.name : 'BOSS');
+    showBossWarn(b ? b.name : 'BOSS', cfg.title || '');
     B.intro = 2.0;
   }
   requestAnimationFrame(fitField);
   updateMuteBtn();
   bindFieldTap();
   updateAutoBtn();
+  const sp = (S && [1, 2, 3].indexOf(S.speed) >= 0) ? S.speed : 1;
+  B.speed = sp;
+  const sb = $('btnSpeed');
+  if (sb) { sb.textContent = sp + '×'; sb.classList.toggle('onFast', sp > 1); }
+  updateBattleProgress(); updateStatusStrip(); updateComboHint();
 }
 
 /* ── 턴 ── */
@@ -3208,9 +3406,13 @@ function foeWeak(f, el) {
 /* ── 이펙트 ── */
 function heroPos() { return { x: B.vw * .21, y: B.vh * .8 }; }
 function foePos(f) { return { x: f.x, y: f.y }; }
-function addPop(x, y, text, col, size, crit) {
+function addPop(x, y, text, col, size, crit, tag, tagCol) {
   if (!B) return;
-  B.pops.push({ x, y, text, col: col || '#ff7a8a', size: size || 1, crit: !!crit, t0: performance.now(), life: crit ? 1250 : 950, drift: rndF(-16, 16) });
+  B.pops.push({
+    x, y, text, col: col || '#ff7a8a', size: size || 1, crit: !!crit,
+    tag: tag || '', tagCol: tagCol || '#ffd54a',
+    t0: performance.now(), life: crit ? 1250 : 950, drift: rndF(-16, 16)
+  });
 }
 function addParts(x, y, col, n, kind) {
   if (!B) return;
@@ -3278,11 +3480,13 @@ function showBanner(text) {
   el.textContent = text;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
-function showBossWarn(name) {
+function showBossWarn(name, sub) {
   const el = $('bossWarn'); if (!el) return;
-  el.innerHTML = '<div class="wline"></div><span>WARNING</span><b>' + esc(name) + '</b><div class="wline"></div>';
+  el.innerHTML = '<div class="wline"></div><span class="wtag">BOSS APPROACHING</span><b>' + esc(name) + '</b>' +
+    (sub ? '<em>' + esc(sub) + '</em>' : '') + '<div class="wline"></div>';
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-  SFX.burst(4);
+  if (B) { B.shake = 12; B.bossPulse = performance.now(); }
+  SFX.burst(4); SFX.impact();
   setTimeout(() => el.classList.remove('on'), 2500);
 }
 function showCombo(name, desc) {
@@ -3333,9 +3537,24 @@ function dealDmg(foe, amount, opts) {
   }
   foe.hp = Math.max(0, foe.hp - dmg);
   foe.flash = 1; foe.knock = 1;
-  addPop(foe.x + foe.h * .2, foe.y - foe.h * .2, '-' + dmg, crit ? '#ffe9a8' : (foeWeak(foe, opts.el) ? '#ffe0a0' : '#ff8090'), crit ? 1.4 : 1, crit);
-  if (crit) { flash('#ffd9a0', .5); shake(12); SFX.crit(); }
-  else { shake(3 + Math.min(7, dmg * .18)); SFX.hit(); }
+  const weakHit = !!(opts.el && foeWeak(foe, opts.el));
+  const chainN = (B.chain > 1) ? B.chain : 0;
+  const tags = [];
+  if (crit) tags.push('CRITICAL');
+  if (weakHit) tags.push('WEAK');
+  if (chainN > 1) tags.push('CHAIN ' + chainN);
+  const tagCol = crit ? '#ffd54a' : weakHit ? '#7fe0ff' : '#c9a0ff';
+  addPop(foe.x + foe.h * .2, foe.y - foe.h * .2, '-' + dmg,
+    crit ? '#ffe9a8' : (weakHit ? '#ffe0a0' : '#ff8090'), crit ? 1.4 : 1, crit, tags.join('   '), tagCol);
+  if (crit) {
+    flash('#ffd9a0', .5); shake(12); SFX.crit(); SFX.impact();
+    addRing(foe.x, foe.y - foe.h * .45, '#fff3c0', foe.h * .18, foe.h * 1.05, 470, 5);
+    addRing(foe.x, foe.y - foe.h * .45, '#ffd54a', foe.h * .1, foe.h * .6, 340, 2.5);
+    addSlash(foe.x, foe.y - foe.h * .45, '#fff8e0', foe.h * 1.15, rndF(-1.3, -.2));
+  } else if (weakHit) {
+    shake(5); SFX.weak();
+    addRing(foe.x, foe.y - foe.h * .45, elData(opts.el).col, foe.h * .14, foe.h * .72, 420, 3);
+  } else { shake(3 + Math.min(7, dmg * .18)); SFX.hit(); }
   flash('#ff5a6e', .14);
   if (foe.hp <= 0 && !foe.dying) {
     foe.dying = performance.now();
@@ -3834,8 +4053,18 @@ function win() {
     return;
   }
   let gold = Math.round(cfg.gold || 40), shards = Math.round(cfg.shards || 2);
+  let stars = 0, bonus = 0;
   if (cfg.arena) { S.arenaPts += cfg.pts || 20; S.arenaWins++; }
   else { S.wins++; markStageClear(cfg.ch, cfg.st); }
+  if (!cfg.arena && typeof cfg.ch === 'number' && typeof cfg.st === 'number') {
+    const hpR = B.player.hp / Math.max(1, B.player.maxhp);
+    stars = (hpR >= .75 && B.turn <= 12) ? 3 : (hpR >= .4 ? 2 : 1);
+    if (!S.stars) S.stars = {};
+    const key = cfg.ch + '-' + cfg.st;
+    if (stars > (S.stars[key] || 0)) S.stars[key] = stars;
+    bonus = Math.round(gold * .2 * (stars - 1));
+    gold += bonus;
+  }
   S.gold += gold; S.shard += shards;
   const got = [];
   if (!cfg.arena && cfg.st % 10 === 0) {
@@ -3843,7 +4072,8 @@ function win() {
     if (r) got.push(r);
   }
   save();
-  setTimeout(() => showWinModal(gold, shards, got, cfg), T(900));
+  checkAch();
+  setTimeout(() => showWinModal(gold, shards, got, cfg, stars, bonus), T(900));
 }
 function lose() {
   if (!B || B.phase === 'end') return;
@@ -3883,9 +4113,16 @@ function rewardCard(minOrder) {
   save();
   return { id, isNew };
 }
-function showWinModal(gold, shards, got, cfg) {
-  let html = '<div class="kicker" style="text-align:center">VICTORY</div><h2>승리!</h2><p class="center">' + esc(cfg.title) + ' 클리어</p>' +
-    '<div class="sum-reward"><span class="gold-txt">🪙 +' + fmt(gold) + '</span><span style="color:#8fd8ff">💎 +' + fmt(shards) + '</span>' + (cfg.arena ? '<span>🏆 +' + (cfg.pts || 20) + 'pt</span>' : '') + '</div>';
+function showWinModal(gold, shards, got, cfg, stars, bonus) {
+  let html = '<div class="kicker" style="text-align:center">VICTORY</div><h2>승리!</h2><p class="center">' + esc(cfg.title) + ' 클리어</p>';
+  if (stars) {
+    html += '<div class="stars3">' + [1, 2, 3].map(i => '<i class="' + (i <= stars ? 'on' : '') + '">★</i>').join('') + '</div>';
+  }
+  html += '<div class="sum-reward"><span class="gold-txt">🪙 +' + fmt(gold) + '</span><span style="color:#8fd8ff">💎 +' + fmt(shards) + '</span>' +
+    (bonus ? '<span style="color:#ffd45e">⭐ 보너스 +' + fmt(bonus) + '</span>' : '') +
+    (cfg.arena ? '<span>🏆 +' + (cfg.pts || 20) + 'pt</span>' : '') + '</div>';
+  if (stars === 3) html += '<p class="center tiny" style="color:#ffe9a8">완벽한 클리어! 턴과 체력을 아꼈어.</p>';
+  else if (stars) html += '<p class="center tiny muted">체력을 75% 이상 남기고 12턴 안에 끝내면 ⭐⭐⭐</p>';
   if (got && got.length) {
     html += '<p class="center tiny muted">보스 보상 카드</p><div class="sum-list" id="winCards"></div>';
   }
@@ -3932,7 +4169,7 @@ function renderHand() {
     const cost = cardCost(c);
     const ok = cost <= mana && B.phase === 'play';
     const d = document.createElement('div');
-    d.className = 'hcard ' + (ok ? 'ready' : 'no');
+    d.className = 'hcard r-' + c.rare + ' ' + (ok ? 'ready' : 'no');
     d.dataset.i = i;
     d.style.animation = 'cardUp .24s ' + (i * .03) + 's backwards';
     const cv = document.createElement('canvas'); cv.width = 220; cv.height = 300;
@@ -3963,6 +4200,7 @@ function renderHand() {
     d.addEventListener('pointerleave', () => { d.style.transform = ''; });
     el.appendChild(d);
   });
+  updateComboHint();
 }
 function condShort(card) { return '마나 ' + cardCost(card); }
 function effShort(c) {
@@ -4014,6 +4252,7 @@ function updateHud() {
   const et = $('endTurn');
   if (et) et.classList.toggle('pulse', B.phase === 'play' && !playableCards().length);
   updateExBtn();
+  updateStatusStrip(); updateBattleProgress(); updateComboHint();
 }
 function updateExBtn() {
   const b = $('exBtn'); if (!b) return;
@@ -4026,6 +4265,111 @@ function updateExBtn() {
 function updateMuteBtn() {
   const b = $('btnMute');
   if (b) b.textContent = SFX.isMuted() ? '🔇' : '🔊';
+}
+
+/* ── v4 · 상태 칩 / 진행 바 / 콤보 힌트 ── */
+function updateStatusStrip() {
+  const el = $('statusStrip'); if (!el || !B) return;
+  const p = B.player;
+  const out = [];
+  out.push('<span class="schip turn" data-tip="turn">🕯 ' + B.turn + '턴</span>');
+  out.push('<span class="schip" data-tip="foes">👹 ' + aliveFoes().length + '</span>');
+  if (p.block > 0) out.push('<span class="schip buff" data-tip="block">🛡 ' + p.block + '</span>');
+  if (p.atkBuff > 0) out.push('<span class="schip buff" data-tip="atk">⚔ +' + p.atkBuff + '</span>');
+  if (p.poisT > 0) out.push('<span class="schip debuff" data-tip="pois">☠ ' + p.pois + ' · ' + p.poisT + 'T</span>');
+  if (B.chain > 1) out.push('<span class="schip chain" data-tip="chain">✦ ' + B.chain + ' CHAIN</span>');
+  el.innerHTML = out.join('');
+  $$('.schip', el).forEach(c => {
+    c.onclick = ev => { ev.stopPropagation(); showStatusTip(c.dataset.tip); };
+  });
+}
+function showStatusTip(kind) {
+  const tips = {
+    turn: ['🕯 턴', '매 턴 시작에 마나가 가득 차고 손패가 6장까지 보충돼. 3턴마다 마나 최대치가 +1 늘어나(최대 8).'],
+    foes: ['👹 남은 적', '살아 있는 적 수야. 모두 쓰러뜨리면 승리. 적을 탭하면 그 적을 노려.'],
+    block: ['🛡 방어', '적 공격을 먼저 흡수해. 내 다음 턴이 시작되면 초기화돼.'],
+    atk: ['⚔ 공격력 증가', '이번 전투 동안 모든 피해에 더해져. 여러 번 중첩돼.'],
+    pois: ['☠ 독', '내 턴이 시작될 때마다 표시된 피해를 받고, 남은 턴이 줄어.'],
+    chain: ['✦ 속성 체인', '같은 턴에 카드를 연속으로 쓰면 피해가 15%씩 늘어나. 속성 조합에 따라 강력한 콤보가 터져.'],
+    speed: ['⏩ 배속', '1× → 2× → 3× 로 바꿔 전투 연출과 턴 진행 속도를 바꿔. 설정에도 유지돼.'],
+    auto: ['AUTO', '알아서 카드를 골라 싸워. 약점 속성·콤보·회복을 계산해.'],
+    weak: ['💥 약점', '적 이름 아래 표시된 속성으로 때리면 피해 +25%와 실드 감소. 실드를 다 깨면 BREAK로 기절하고 피해가 1.5배가 돼.']
+  };
+  const t = tips[kind] || ['정보', ''];
+  if (!t[1]) return;
+  modal('<h2>' + t[0] + '</h2><p class="center hint">' + t[1] + '</p><div class="mbtns"><button class="btn primary" data-close>확인</button></div>');
+  SFX.ui();
+}
+function updateBattleProgress() {
+  const fill = $('bProgFill'), lab = $('bProgLabel'), wrap = $('bProg');
+  if (!fill || !B) return;
+  const cfg = B.cfg;
+  let pct = 0, label = '';
+  if (cfg.arena) {
+    pct = Math.max(6, Math.min(100, (S.arenaPts || 0) % 100));
+    label = 'ARENA · ' + (S.arenaPts || 0) + 'pt';
+  } else if (typeof cfg.ch === 'number' && typeof cfg.st === 'number') {
+    pct = Math.max(3, Math.round(cfg.st / 30 * 100));
+    label = 'CH.' + (cfg.ch + 1) + ' · STAGE ' + cfg.st + '/30';
+  }
+  fill.style.width = pct + '%';
+  if (wrap) wrap.classList.toggle('boss', !!B.boss);
+  if (lab) lab.textContent = label;
+}
+function updateComboHint() {
+  const el = $('comboHint'); if (!el) return;
+  if (!B || B.phase !== 'play' || !B.lastEl) { el.classList.remove('on'); el.innerHTML = ''; return; }
+  let found = null;
+  B.hand.forEach(id => {
+    if (found) return;
+    const c = CARD_BY[id]; if (!c) return;
+    const cb = COMBO[B.lastEl + '>' + (c.el || 'arcane')];
+    if (cb && cardCost(c) <= B.player.mana) found = { cb: cb, c: c };
+  });
+  if (!found) { el.classList.remove('on'); el.innerHTML = ''; return; }
+  el.innerHTML = '다음 <b>' + esc(found.cb.n) + '</b><br><span style="opacity:.8">' + esc(found.c.name) + ' → 콤보 발동</span>';
+  el.classList.add('on');
+}
+function openBattleGuide() {
+  if (!B) return;
+  const foes = aliveFoes();
+  const foeRows = foes.map(f => {
+    const chips = (f.weak || []).map(w => {
+      const E2 = elData(w);
+      return '<span class="el" style="color:' + E2.col + ';border-color:' + hexA(E2.col, .6) + ';background:' + hexA(E2.col, .12) + '">' + E2.icon + ' ' + E2.name + '</span>';
+    }).join('');
+    return '<div class="guide-row"><span class="lb">' + esc(f.name) + '</span>' + chips +
+      '<span style="font-size:10px;color:#9a89bb">약점 +25% · 실드 ' + f.shield + '/' + f.shieldMax + '</span></div>';
+  }).join('') || '<p class="hint">적이 없다.</p>';
+  let comboRows = '';
+  const seen = {};
+  B.hand.forEach(id => {
+    const c = CARD_BY[id]; if (!c) return;
+    const el2 = c.el || 'arcane';
+    const cb1 = B.lastEl ? COMBO[B.lastEl + '>' + el2] : null;
+    if (cb1 && !seen[cb1.n]) { seen[cb1.n] = 1; comboRows += '<span class="syn-combo"><b>' + esc(cb1.n) + '</b> · ' + esc(c.name) + ' (지금 발동)</span>'; }
+    Object.keys(COMBO).forEach(k => {
+      const cb2 = COMBO[k];
+      if (seen[cb2.n]) return;
+      const from = k.split('>')[0];
+      if (from === el2 && B.hand.some(hid => CARD_BY[hid] && (CARD_BY[hid].el || 'arcane') === k.split('>')[1])) {
+        seen[cb2.n] = 1;
+        comboRows += '<span class="syn-combo"><b>' + esc(cb2.n) + '</b> · ' + esc(cb2.d) + '</span>';
+      }
+    });
+  });
+  if (!comboRows) comboRows = '<span class="syn-note">이 손패로는 지금 콤보가 없어. 두 속성이 모이면 바로 표시돼.</span>';
+  const elLegend = Object.keys(ELEM).filter(k => k !== 'prism').map(k => {
+    const E2 = ELEM[k];
+    return '<span class="el" style="color:' + E2.col + ';border-color:' + hexA(E2.col, .45) + '">' + E2.icon + ' ' + E2.name + '</span>';
+  }).join('');
+  modal('<h2>📖 상성 · 콤보 가이드</h2>' +
+    '<div class="guide-sec">적 약점</div>' + foeRows +
+    '<div class="guide-sec">이번 손패로 되는 콤보</div><div class="guide-row">' + comboRows + '</div>' +
+    '<div class="guide-sec">속성</div><div class="guide-row">' + elLegend + '</div>' +
+    '<p class="hint" style="margin-top:10px">마나가 모자라면 손패를 계산해 턴을 넘겨. 같은 속성을 연속하면 체인이 쌓이고, 맞는 속성 쌍에서 콤보가 터져.</p>' +
+    '<div class="mbtns"><button class="btn primary" data-close>닫기</button></div>', { wide: true });
+  SFX.uiSel();
 }
 
 /* ── 필드 레이아웃 / 입력 ── */
@@ -4123,6 +4467,40 @@ function drawBattle(t) {
   if ((B.cfg.theme === 'storm' || B.cfg.theme === 'blood') && Math.random() < .004) {
     g.fillStyle = 'rgba(210,225,255,.16)'; g.fillRect(0, 0, W, H);
   }
+  // ── v4 · 챕터/보스 분위기 그레이딩 ──
+  const ACC = { grass: '#8ad06a', forest: '#4ac08a', ruins: '#9aa8d8', fire: '#ff7a3a', snow: '#bfe4ff', sea: '#4ab0e8', swamp: '#8ac060', cave: '#9068d8', desert: '#ffc86a', storm: '#8aa8ff', sky: '#bfe0ff', void: '#c07aff', machine: '#a8b8c8', crystal: '#8ad0ff', blood: '#ff5060', throne: '#ffc44a' };
+  const acc = ACC[B.cfg.theme] || '#b08aff';
+  g.fillStyle = hexA(acc, .035 + .018 * Math.sin(t * .0009));
+  g.fillRect(0, 0, W, H);
+  if (B.boss) {
+    const bp = .07 + .05 * Math.sin(t * .0022);
+    const vg2 = g.createRadialGradient(W * .5, H * .5, Math.min(W, H) * .28, W * .5, H * .5, Math.max(W, H) * .78);
+    vg2.addColorStop(0, 'rgba(0,0,0,0)'); vg2.addColorStop(1, hexA('#ff1030', bp));
+    g.fillStyle = vg2; g.fillRect(0, 0, W, H);
+  }
+  // 테마 입자 (눈·불씨·안개·파편)
+  if (!B.amb2.length) {
+    const AK = { grass: 'spore', forest: 'spore', ruins: 'dust', fire: 'ember', snow: 'snow', sea: 'bubble', swamp: 'spore', cave: 'spore', desert: 'dust', storm: 'spark', sky: 'cloud', void: 'wisp', machine: 'spark', crystal: 'shard', blood: 'ember', throne: 'ember' };
+    const kind2 = AK[B.cfg.theme] || 'spore';
+    for (let i = 0; i < 30; i++) B.amb2.push({ x: rndF(0, W), y: rndF(0, H), r: rndF(.8, 2.8), vy: kind2 === 'ember' ? rndF(-1.1, -.3) : rndF(.15, .9), vx: rndF(-.35, .35), p: rndF(0, 6.28), k: kind2 });
+  }
+  B.amb2.forEach(a => {
+    a.y += a.vy; a.x += a.vx + Math.sin(t * .0008 + a.p) * .2;
+    if (a.vy < 0 && a.y < -6) { a.y = H + 6; a.x = rndF(0, W); }
+    if (a.vy > 0 && a.y > H + 6) { a.y = -6; a.x = rndF(0, W); }
+    if (a.x < -8) a.x = W + 8; if (a.x > W + 8) a.x = -8;
+    const fl = .45 + .3 * Math.sin(t * .003 + a.p);
+    if (a.k === 'snow') { g.fillStyle = hexA('#ffffff', fl); g.beginPath(); g.arc(a.x, a.y, a.r * .8, 0, 7); g.fill(); }
+    else if (a.k === 'ember') {
+      g.fillStyle = hexA('#ffb04a', fl * .9); g.beginPath(); g.arc(a.x, a.y, a.r * .6, 0, 7); g.fill();
+      g.fillStyle = hexA('#fff0a0', fl * .5); g.beginPath(); g.arc(a.x, a.y, a.r * .25, 0, 7); g.fill();
+    }
+    else if (a.k === 'wisp') { g.save(); g.shadowColor = acc; g.shadowBlur = 8; g.fillStyle = hexA(acc, fl * .8); g.beginPath(); g.arc(a.x, a.y, a.r * .7, 0, 7); g.fill(); g.restore(); }
+    else if (a.k === 'shard') { g.save(); g.translate(a.x, a.y); g.rotate(t * .001 + a.p); g.fillStyle = hexA('#bff0ff', fl * .7); g.fillRect(-a.r * .5, -a.r * 1.4, a.r, a.r * 2.8); g.restore(); }
+    else if (a.k === 'spark') { g.fillStyle = hexA('#ffe08a', fl); g.fillRect(a.x, a.y, a.r, a.r * .6); }
+    else if (a.k === 'bubble') { g.strokeStyle = hexA('#bff0ff', fl * .55); g.lineWidth = 1; g.beginPath(); g.arc(a.x, a.y, a.r * .9, 0, 7); g.stroke(); }
+    else { g.fillStyle = hexA(acc, fl * .35); g.beginPath(); g.arc(a.x, a.y, a.r * .55, 0, 7); g.fill(); }
+  });
 
   const hp = heroPos();
   const heroCard = CARD_BY[S.starter] || CARDS[0];
@@ -4148,6 +4526,16 @@ function drawBattle(t) {
     else lungeX = Math.sin(Math.PI * clamp(p, 0, 1)) * W * .09;
   }
   const breathe = Math.sin(t * .002) * .012;
+  // v4 · 카드 돌진 잔상
+  if (lungeX > 1.5) {
+    const u0 = heroH / 68, sp = figureSprite(heroCard, u0);
+    for (let i = 3; i >= 1; i--) {
+      const k2 = i / 4, ax = hp.x + lungeX * (1 - k2);
+      g.save(); g.globalAlpha = .22 * (1 - k2) + .06;
+      g.drawImage(sp, ax - sp.width / 2, hp.y - (sp.height - 8 * u0));
+      g.restore();
+    }
+  }
   g.save();
   g.translate(hp.x + lungeX, hp.y);
   g.rotate(lungeX / W * .35);
@@ -4176,6 +4564,22 @@ function drawBattle(t) {
   }
   // 전경 풀숲 (깊이감)
   drawForeground(g, W, H, B.cfg.theme, t);
+  // v4 · 보스 지면 오라
+  B.foes.forEach(f => {
+    if (!f.boss || f.hp <= 0) return;
+    g.save();
+    g.translate(f.x, f.y);
+    g.scale(1, .34);
+    const rr3 = f.h * (.34 + .04 * Math.sin(t * .003));
+    const rg2 = g.createRadialGradient(0, 0, rr3 * .3, 0, 0, rr3 * 1.5);
+    rg2.addColorStop(0, hexA('#ff2040', .3 + .12 * Math.sin(t * .004))); rg2.addColorStop(1, hexA('#ff2040', 0));
+    g.fillStyle = rg2; g.beginPath(); g.arc(0, 0, rr3 * 1.5, 0, 7); g.fill();
+    g.strokeStyle = hexA('#ff6a7a', .35 + .15 * Math.sin(t * .005)); g.lineWidth = 2;
+    g.setLineDash([10, 9]); g.lineDashOffset = -t * .04;
+    g.beginPath(); g.arc(0, 0, rr3, 0, 7); g.stroke();
+    g.setLineDash([]);
+    g.restore();
+  });
   // 적
   layoutFoes();
   B.foes.forEach((f, i) => {
@@ -4373,12 +4777,13 @@ function drawBattle(t) {
     g.strokeStyle = 'rgba(0,0,0,.9)'; g.lineWidth = 4.5;
     g.strokeText(p.text, 0, 0);
     g.fillStyle = p.col; g.fillText(p.text, 0, 0);
-    if (p.crit) {
+    if (p.tag) {
+      const tagY = -Math.round(Math.max(14, B.vh * .036) * p.size);
       g.font = '900 ' + Math.round(Math.max(8, B.vh * .019) * p.size) + 'px ' + FONT;
-      g.strokeStyle = 'rgba(0,0,0,.9)'; g.lineWidth = 3;
-      g.strokeText('CRITICAL', 0, -Math.round(Math.max(14, B.vh * .036) * p.size));
-      g.fillStyle = '#ffd54a';
-      g.fillText('CRITICAL', 0, -Math.round(Math.max(14, B.vh * .036) * p.size));
+      g.strokeStyle = 'rgba(0,0,0,.92)'; g.lineWidth = 3.4;
+      g.strokeText(p.tag, 0, tagY);
+      g.fillStyle = p.tagCol || '#ffd54a';
+      g.fillText(p.tag, 0, tagY);
     }
     if (p.crit) { g.fillStyle = '#fff'; g.globalAlpha = a * .5; g.fillText(p.text, 0, -1); }
     g.restore();
@@ -4836,7 +5241,7 @@ function gachaPull(n) {
     got.push({ id, isNew });
   }
   if (!S.deck.length) S.deck = got.slice(0, 6).map(g => g.id);
-  save(); updateCur();
+  save(); updateCur(); checkAch();
   Gacha.opts = {
     mode: 'gacha',
     onDone: () => { openLobbyTab('gacha', true); }
@@ -4853,7 +5258,7 @@ function gachaPullShard() {
   if (order >= 3) S.pity = 0; else S.pity++;
   const isNew = giveCard(id, 1);
   if (!S.deck.length) S.deck = [id];
-  save(); updateCur();
+  save(); updateCur(); checkAch();
   cineOpen([{ id, isNew }], { mode: 'gacha', onDone: () => openLobbyTab('gacha', true) });
 }
 
@@ -5002,6 +5407,95 @@ function endTutorial() {
 }
 
 /* ── 로비 ── */
+/* ── v4 · 업적 / 마일스톤 ── */
+const ACHS = [
+  { id: 'first', n: '첫 승리', d: '스테이지 첫 클리어', i: '🏅', gold: 100, chk: s => s.wins >= 1 },
+  { id: 'w10', n: '10승', d: '스테이지 10회 클리어', i: '⚔️', gold: 300, chk: s => s.wins >= 10 },
+  { id: 'w50', n: '50승', d: '스테이지 50회 클리어', i: '🏆', gold: 800, chk: s => s.wins >= 50 },
+  { id: 'ch1', n: '1챕터 정복', d: '1챕터 30스테이지 완주', i: '📜', gold: 500, shard: 20, chk: s => s.prog.c >= 1 },
+  { id: 'ch5', n: '5챕터 돌파', d: '5챕터 진입', i: '🗺️', gold: 1200, shard: 40, chk: s => s.prog.c >= 5 },
+  { id: 'deck6', n: '풀 덱', d: '덱 6장 채우기', i: '🃏', gold: 150, chk: s => (s.deck || []).length >= 6 },
+  { id: 'cards20', n: '수집가', d: '카드 20종 보유', i: '📚', gold: 400, chk: s => Object.keys(s.cards || {}).filter(k => s.cards[k] > 0).length >= 20 },
+  { id: 'dexhalf', n: '도감 절반', d: '카드 도감 50% 수집', i: '📖', gold: 600, shard: 30, chk: s => Object.keys(s.dex || {}).length >= Math.ceil(CARDS.length / 2) },
+  { id: 'pull10', n: '10연차', d: '10연차 소환 1회', i: '🎰', gold: 200, chk: s => s.totalPulls >= 10 },
+  { id: 'legend', n: '전설 획득', d: '전설 등급 카드 획득', i: '🌟', gold: 500, chk: s => s.bestRare >= 3 },
+  { id: 'myth', n: '신화 획득', d: '신화 등급 카드 획득', i: '💠', gold: 1500, shard: 80, chk: s => s.bestRare >= 4 },
+  { id: 'lv10', n: 'Lv.10', d: '카드 소환사 Lv.10', i: '⚡', gold: 300, chk: s => playerLevel() >= 10 },
+  { id: 'arena3', n: '아레나 3승', d: '아레나 3승 달성', i: '🏟️', gold: 600, chk: s => (s.arenaWins || 0) >= 3 }
+];
+let achQueue = [], achShowing = false;
+function checkAch() {
+  if (!S) return;
+  if (!S.ach) S.ach = {};
+  const newly = [];
+  ACHS.forEach(a => {
+    if (S.ach[a.id]) return;
+    let ok = false;
+    try { ok = !!a.chk(S); } catch (e) { ok = false; }
+    if (!ok) return;
+    S.ach[a.id] = Date.now();
+    if (a.gold) S.gold += a.gold;
+    if (a.shard) S.shard += a.shard;
+    newly.push(a);
+  });
+  if (!newly.length) return;
+  save();
+  updateCur();
+  newly.forEach(a => achQueue.push(a));
+  pumpAch();
+}
+function pumpAch() {
+  if (achShowing || !achQueue.length) return;
+  const a = achQueue.shift();
+  achShowing = true;
+  let el = $('achToast');
+  if (!el) { el = document.createElement('div'); el.id = 'achToast'; el.className = 'ach-toast'; document.body.appendChild(el); }
+  el.innerHTML = '<div class="ai">' + a.i + '</div><div><b>업적 달성 · ' + esc(a.n) + '</b><span>' + esc(a.d) +
+    (a.gold ? ' · 🪙 +' + a.gold : '') + (a.shard ? ' · 💎 +' + a.shard : '') + '</span></div>';
+  el.classList.add('on');
+  if (typeof SFX !== 'undefined' && SFX.ach) SFX.ach();
+  setTimeout(() => {
+    el.classList.remove('on');
+    setTimeout(() => { achShowing = false; pumpAch(); }, 340);
+  }, 2700);
+}
+function achPanelHtml() {
+  if (!S.ach) S.ach = {};
+  const done = ACHS.filter(a => S.ach[a.id]).length;
+  return '<div class="panel"><h2>🏆 업적 <span class="sub">' + done + '/' + ACHS.length + '</span></h2>' +
+    '<p class="hint">업적을 달성하면 골드·보석 보상을 바로 받아. 진행도는 세이브에 저장돼.</p><div class="ach-list">' +
+    ACHS.map(a => '<div class="ach-item' + (S.ach[a.id] ? ' done' : '') + '"><div class="ai">' + a.i + '</div>' +
+      '<div><b>' + esc(a.n) + '</b><span>' + esc(a.d) + '</span></div>' +
+      '<div class="st">' + (S.ach[a.id] ? '✓' : (a.gold ? '🪙' + a.gold : '')) + '</div></div>').join('') +
+    '</div></div>';
+}
+
+/* ── v4 · 덱 시너지 미리보기 ── */
+function deckSynergyHtml() {
+  const cards = S.deck.map(id => CARD_BY[id]).filter(Boolean);
+  if (!cards.length) return '';
+  const els = {};
+  cards.forEach(c => { const k = c.el || 'arcane'; els[k] = (els[k] || 0) + 1; });
+  const seen = {}, combos = [];
+  cards.forEach(a => cards.forEach(b => {
+    if (a === b) return;
+    const cb = COMBO[(a.el || 'arcane') + '>' + (b.el || 'arcane')];
+    if (cb && !seen[cb.n]) { seen[cb.n] = 1; combos.push(cb); }
+  }));
+  const costs = cards.map(cardCost);
+  const avg = costs.reduce((x, y) => x + y, 0) / costs.length;
+  const elChips = Object.keys(els).sort((a, b) => els[b] - els[a]).map(k => {
+    const E2 = elData(k);
+    return '<span class="syn-tag" style="color:' + E2.col + ';border-color:' + hexA(E2.col, .45) + '">' + E2.icon + ' ' + E2.name + ' ×' + els[k] + '</span>';
+  }).join('');
+  const comboHtml = combos.length
+    ? combos.slice(0, 6).map(cb => '<span class="syn-combo"><b>' + esc(cb.n) + '</b></span>').join('')
+    : '<span class="syn-note">속성이 겹쳐 콤보가 없어. 두 속성을 섞으면 콤보가 터져.</span>';
+  return '<div class="synergy"><div class="syn-row"><span class="syn-note" style="min-width:46px">속성</span>' + elChips + '</div>' +
+    '<div class="syn-row"><span class="syn-note" style="min-width:46px">콤보</span>' + comboHtml + '</div>' +
+    '<div class="syn-note">평균 마나 ' + avg.toFixed(1) + ' · 지금 덱으로 콤보 ' + combos.length + '종 발동 가능 · 콤보는 같은 턴에 두 속성을 연속으로 써야 해.</div></div>';
+}
+
 const LOBBY_TABS = [
   { id: 'story', label: '📜 스토리' }, { id: 'arena', label: '⚔️ 아레나' }, { id: 'gacha', label: '🎰 소환' },
   { id: 'deck', label: '🃏 덱' }, { id: 'cards', label: '📚 카드' }, { id: 'dex', label: '📖 도감' }, { id: 'etc', label: '⚙️ 설정' }
@@ -5014,6 +5508,8 @@ function enterLobby() {
   }
   show('scrLobby');
   openLobbyTab(lobbyTab, true);
+  checkAch();
+  if (S.bgm !== false && !SFX.isMuted() && !SFX.bgm.isOn()) SFX.bgm.start();
 }
 function openLobbyTab(id, force) {
   if (!S || !S.name) { show('scrTitle'); return; }
@@ -5287,7 +5783,7 @@ function renderDeck() {
   html += '</div><div class="deck-summary"><span class="stat">평균 위력 <b>' + deckPower() + '</b></span>' +
     '<span class="stat">Lv.<b>' + playerLevel() + '</b></span>' +
     '<span class="stat">보유 <b>' + ownList().length + '</b>종</span></div>' +
-    '<button class="btn ghost sm" id="autoDeck">✨ 자동 편성</button></div>';
+    '<button class="btn ghost sm" id="autoDeck">✨ 자동 편성</button>' + deckSynergyHtml() + '</div>';
   html += '<div class="panel"><h2>보유 카드 <span class="sub">' + ownList().length + '종</span></h2><div class="card-grid" id="deckPool"></div></div>';
   body.innerHTML = html;
   // 슬롯에 카드 렌더
@@ -5345,40 +5841,53 @@ function renderDeck() {
 function showCardDetail(id) {
   const c = CARD_BY[id]; if (!c) return;
   const cp = cardPower(c), lv = cardLv(id), R = RARITY[c.rare], own = S.cards[id] || 0;
+  const need = 3, canUp = own >= need;
+  const nextVal = Math.round(c.val * (1 + lv * .12));
   const m = modal('<h2>' + esc(c.name) + '</h2>' +
     '<div style="display:flex;justify-content:center;margin-bottom:10px"><div id="detailCard" style="width:min(200px,52vw)"></div></div>' +
     '<p class="center" style="margin-bottom:8px">' + esc(c.desc) + '</p>' +
     '<div class="stat-row" style="justify-content:center">' +
     '<span class="stat" style="color:' + R.color + '">' + c.rare + '</span>' +
-    '<span class="stat">코스트 <b>' + cardCost(c) + '</b></span>' +
+    '<span class="stat">마나 <b>' + cardCost(c) + '</b></span>' +
     '<span class="stat">속성 <b style="color:' + elData(c.el).col + '">' + elData(c.el).name + '</b></span>' +
     '<span class="stat">Lv.<b>' + lv + '</b></span>' +
     '<span class="stat">보유 <b>×' + own + '</b></span>' +
     '</div>' +
+    '<div class="up-bar"><i style="width:' + Math.min(100, own / need * 100) + '%"></i></div>' +
+    '<p class="center tiny muted" style="margin:0 0 10px">중복 ' + own + ' / ' + need + '장 · 위력 ' + cp.val +
+    (canUp ? ' → <b style="color:#ffe9a8">' + nextVal + '</b> (Lv.' + (lv + 1) + ')' : '') + '</p>' +
     '<div class="mbtns" id="detailBtns"></div>' +
     '<div class="mbtns"><button class="btn ghost sm" data-close>닫기</button></div>');
   const holder = m.querySelector('#detailCard');
   holder.appendChild(cardEl(c, { lv: true }));
   const btns = m.querySelector('#detailBtns');
-  if (own >= 3) {
+  if (own >= need) {
     const b = document.createElement('button');
     b.className = 'btn gold sm';
     b.textContent = '🔄 합성 강화 (2장 소모 → Lv.' + (lv + 1) + ')';
     b.onclick = () => {
       S.cards[id] -= 2; if (S.cards[id] <= 0) delete S.cards[id];
-      S.lv[id] = lv + 1; save(); SFX.buff();
-      toast(c.name + ' Lv.' + (lv + 1) + ' 달성!');
+      S.lv[id] = lv + 1; save();
+      SFX.levelup();
+      checkAch();
+      toast('✨ ' + c.name + ' Lv.' + (lv + 1) + ' 달성!');
       closeModal();
       if (lobbyTab === 'deck') renderDeck(); else if (lobbyTab === 'cards') renderCards(); else renderDex();
       updateCur();
     };
     btns.appendChild(b);
-  } else if (own === 2) {
+  } else if (own > 0) {
     const b = document.createElement('button');
     b.className = 'btn ghost sm';
-    b.textContent = '합성에는 3장이 필요해 (현재 2장)';
+    b.textContent = '합성까지 ' + (need - own) + '장 더 필요해 (중복 ' + own + '/' + need + ')';
     b.disabled = true;
     btns.appendChild(b);
+  } else {
+    const p = document.createElement('p');
+    p.className = 'center tiny muted';
+    p.style.margin = '2px 0';
+    p.textContent = '아직 미획득 — 소환·정예/보스 보상에서 얻을 수 있어.';
+    btns.appendChild(p);
   }
   if (own > 0 && !S.deck.includes(id)) {
     const b = document.createElement('button');
@@ -5387,7 +5896,7 @@ function showCardDetail(id) {
     b.onclick = () => {
       if (S.deck.length >= 6) { toast('덱이 가득 찼어'); return; }
       S.deck.push(id); save(); SFX.uiSel(); toast('덱에 추가했어'); closeModal();
-      if (lobbyTab === 'deck') renderDeck();
+      if (lobbyTab === 'deck') renderDeck(); else if (lobbyTab === 'dex') renderDex();
     };
     btns.appendChild(b);
   }
@@ -5410,15 +5919,37 @@ function renderCards() {
 }
 
 /* ── 도감 ── */
+let dexFilter = { own: 'all', el: 'all', rare: 'all' };
 function renderDex() {
   const body = $('lobbyBody');
-  const got = CARDS.filter(c => S.dex[c.id] || S.cards[c.id]);
-  body.innerHTML = '<div class="panel"><h2>📖 카드 도감 <span class="sub">' + got.length + '/' + CARDS.length + '</span></h2>' +
-    '<p class="hint">모든 카드를 수집하라. 미획득 카드는 실루엣으로 표시돼.</p><div class="card-grid" id="dexGrid"></div></div>';
+  const has = c => !!(S.dex[c.id] || S.cards[c.id]);
+  const got = CARDS.filter(has).length;
+  const elKeys = ['all'].concat(Object.keys(ELEM).filter(k => CARDS.some(c => (c.el || 'arcane') === k)));
+  const chip = (group, key, label, n) => '<button class="fchip' + (dexFilter[group] === key ? ' on' : '') + '" data-g="' + group + '" data-k="' + key + '">' +
+    label + (n != null ? '<span class="n">' + n + '</span>' : '') + '</button>';
+  body.innerHTML = '<div class="panel"><h2>📖 카드 도감 <span class="sub">' + got + '/' + CARDS.length + '</span></h2>' +
+    '<p class="hint">보유·속성·희귀도로 걸러볼 수 있어. 미획득 카드는 실루엣으로 보이고, 눌러서 힌트를 볼 수 있어.</p>' +
+    '<div class="frow-label">보유</div><div class="filter-row">' +
+    chip('own', 'all', '전체', CARDS.length) + chip('own', 'have', '보유', got) + chip('own', 'none', '미보유', CARDS.length - got) +
+    '</div><div class="frow-label">속성</div><div class="filter-row">' +
+    elKeys.map(k => chip('el', k, k === 'all' ? '전체' : elData(k).icon + ' ' + elData(k).name,
+      CARDS.filter(c => k === 'all' || (c.el || 'arcane') === k).length)).join('') +
+    '</div><div class="frow-label">희귀도</div><div class="filter-row">' +
+    ['all'].concat(RARITY_ORDER).map(k => chip('rare', k, k === 'all' ? '전체' : k,
+      CARDS.filter(c => k === 'all' || c.rare === k).length)).join('') +
+    '</div><div class="card-grid" id="dexGrid"></div></div>';
+  $$('.fchip', body).forEach(b => b.onclick = () => { dexFilter[b.dataset.g] = b.dataset.k; SFX.ui(); renderDex(); });
+  const list = CARDS.filter(c => {
+    if (dexFilter.own === 'have' && !has(c)) return false;
+    if (dexFilter.own === 'none' && has(c)) return false;
+    if (dexFilter.el !== 'all' && (c.el || 'arcane') !== dexFilter.el) return false;
+    if (dexFilter.rare !== 'all' && c.rare !== dexFilter.rare) return false;
+    return true;
+  });
   const grid = $('dexGrid');
-  CARDS.forEach(c => {
-    const has = !!(S.dex[c.id] || S.cards[c.id]);
-    if (has) {
+  if (!list.length) { grid.innerHTML = '<div class="dex-empty">조건에 맞는 카드가 없어. 필터를 바꿔봐.</div>'; return; }
+  list.forEach(c => {
+    if (has(c)) {
       const el = cardEl(c, { lv: true });
       el.onclick = () => showCardDetail(c.id);
       grid.appendChild(el);
@@ -5431,8 +5962,9 @@ function renderDex() {
       const veil = document.createElement('div'); veil.className = 'lock-veil'; veil.textContent = '❔';
       d.appendChild(veil);
       const nm = document.createElement('div');
-      nm.className = 'badge-lv'; nm.textContent = '???';
+      nm.className = 'badge-lv'; nm.textContent = '??? · ' + c.rare;
       d.appendChild(nm);
+      d.onclick = () => showCardDetail(c.id);
       grid.appendChild(d);
     }
   });
@@ -5448,12 +5980,27 @@ function renderEtc() {
     '<span class="stat">도감 <b>' + CARDS.filter(c => S.dex[c.id]).length + '/' + CARDS.length + '</b></span></div>' +
     '<div style="display:flex;flex-direction:column;gap:8px">' +
     '<button class="btn ghost block" id="eMute">' + (SFX.isMuted() ? '🔇 소리 켜기' : '🔊 소리 끄기') + '</button>' +
+    '<button class="btn ghost block" id="eBgm">' + (S.bgm !== false ? '🎵 배경음 켜짐' : '🎵 배경음 꺼짐') + '</button>' +
+    '<button class="btn ghost block" id="eSpeed">⏩ 전투 배속 기본 ' + (S.speed || 1) + '×</button>' +
     '<button class="btn ghost block" id="eBackup">💾 세이브 백업 코드</button>' +
     '<button class="btn ghost block" id="eRestore">📥 세이브 복원</button>' +
     '<button class="btn danger block" id="eReset">🗑️ 세이브 초기화</button>' +
     '</div>' +
-    '<p class="hint" style="margin-top:12px">무한의 군주 카드 RPG · v2<br>카드 ' + CARDS.length + '종 · 30챕터 × 30스테이지 · 아레나 6등급</p></div>';
-  $('eMute').onclick = () => { SFX.setMute(!SFX.isMuted()); S.muted = SFX.isMuted(); save(); updateMuteBtn(); renderEtc(); SFX.ui(); };
+    '<p class="hint" style="margin-top:12px">무한의 군주 카드 RPG · v4 · 100배 업그레이드<br>카드 ' + CARDS.length + '종 · 30챕터 × 30스테이지 · 아레나 6등급 · 업적 ' + ACHS.length + '종</p></div>' +
+    achPanelHtml();
+  $('eMute').onclick = () => {
+    SFX.setMute(!SFX.isMuted()); S.muted = SFX.isMuted(); save(); updateMuteBtn(); renderEtc(); SFX.ui();
+    if (!S.muted && S.bgm !== false) SFX.bgm.start(); else if (S.muted) SFX.bgm.stop();
+  };
+  $('eBgm').onclick = () => {
+    S.bgm = !(S.bgm !== false); save();
+    if (S.bgm && !SFX.isMuted()) SFX.bgm.start(); else SFX.bgm.stop();
+    SFX.ui(); toast(S.bgm ? '🎵 배경음을 켰어' : '배경음을 껐어'); renderEtc();
+  };
+  $('eSpeed').onclick = () => {
+    S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1;
+    save(); SFX.ui(); toast('전투 배속 기본 ' + S.speed + '×'); renderEtc();
+  };
   $('eBackup').onclick = () => {
     const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
     const m = modal('<h2>💾 세이브 백업</h2><p class="center hint">아래 코드를 복사해 보관해라.</p><textarea readonly id="bkCode">' + code + '</textarea><div class="mbtns"><button class="btn primary" data-close>닫기</button></div>');
@@ -5519,7 +6066,7 @@ function boot() {
   SFX.setMute(false);
   BG.init();
   const foot = document.querySelector('.title-foot');
-  if (foot) foot.textContent = '30 CHAPTERS · 900 STAGES · ' + CARDS.length + ' CARDS';
+  if (foot) foot.textContent = '30 CHAPTERS · 900 STAGES · ' + CARDS.length + ' CARDS · v4';
   initTitle();
   initStarter(); initNick(); initLobbyTabs();
   const d = loadSave();
@@ -5529,6 +6076,7 @@ function boot() {
       SFX.unlock(); SFX.uiSel();
       S = normalizeSave(d);
       SFX.setMute(!!S.muted); updateMuteBtn();
+      if (S.bgm !== false && !SFX.isMuted()) SFX.bgm.start();
       enterLobby();
     };
   }
@@ -5538,6 +6086,7 @@ function boot() {
     if (d2 && d2.name) {
       S = normalizeSave(d2);
       SFX.setMute(!!S.muted); updateMuteBtn();
+      if (S.bgm !== false && !SFX.isMuted()) SFX.bgm.start();
       enterLobby();
     } else {
       S = newSave();
@@ -5555,13 +6104,18 @@ function boot() {
   };
   $('btnSpeed').onclick = () => {
     if (!B) return;
-    B.speed = B.speed === 1 ? 2 : 1;
-    $('btnSpeed').textContent = B.speed + '×';
-    SFX.ui();
+    B.speed = B.speed === 1 ? 2 : B.speed === 2 ? 3 : 1;
+    const sb = $('btnSpeed');
+    sb.textContent = B.speed + '×';
+    sb.classList.toggle('onFast', B.speed > 1);
+    if (S) { S.speed = B.speed; save(); }
+    SFX.ui(); toast('전투 배속 ' + B.speed + '×');
   };
+  $('btnGuide').onclick = () => { SFX.uiSel(); openBattleGuide(); };
   $('btnMute').onclick = () => {
     SFX.setMute(!SFX.isMuted()); updateMuteBtn();
     if (S) { S.muted = SFX.isMuted(); save(); }
+    if (SFX.isMuted()) SFX.bgm.stop(); else if (S && S.bgm !== false) SFX.bgm.start();
     SFX.ui();
   };
   $('endTurn').onclick = () => {
@@ -5583,7 +6137,10 @@ function boot() {
   window.addEventListener('orientationchange', () => setTimeout(refit, 220));
   new MutationObserver(() => { if ($('scrBattle').classList.contains('on') && B) fitField(); })
     .observe($('scrBattle'), { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('pointerdown', () => SFX.unlock(), { once: true });
+  window.addEventListener('pointerdown', () => {
+    SFX.unlock();
+    if (S && S.bgm !== false && !SFX.isMuted() && !SFX.bgm.isOn()) SFX.bgm.start();
+  }, { once: true });
   // 전역 오류 로깅 보조
   window.__gameReady = true;
 }
