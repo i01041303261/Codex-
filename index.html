@@ -1467,7 +1467,7 @@ function renderHeroContinue(){
   if(lid){
     var lg = byId(lid);
     btn.style.display = "inline-flex";
-    btn.textContent = "⟲ 이어서: " + lg.icon + " " + lg.short + " · " + timeAgo(lastTs(lid));
+    btn.textContent = "⟲ 이어서: " + lg.icon + " " + lg.short + (lastTs(lid) ? " · " + timeAgo(lastTs(lid)) : "");
   }else{
     btn.style.display = "none";
   }
