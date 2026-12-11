@@ -1,18 +1,30 @@
 {
-  "generated_at": "2026-12-11T15:51:43+09:00",
-  "generated_at_kst": "2026-12-11 15:51 KST",
+  "generated_at": "2026-12-11T16:15:33+09:00",
+  "generated_at_kst": "2026-12-11 16:15 KST",
   "source": "클로버 작업 기록",
-  "count": 114,
+  "count": 115,
   "tasks": [
+    {
+      "id": "h20261211-c7e12f11",
+      "title": "⚔️ 카드 RPG v5 게임 방식 전면 리워크 및 배포",
+      "category": "웹 게임",
+      "state": "running",
+      "started_kst": "2026-12-11 15:54",
+      "finished_kst": "2026-12-11 16:15",
+      "elapsed_seconds": 1291,
+      "elapsed_text": "21분 31초",
+      "summary": "카드 RPG v5 전면 리워크 — 손패 3장을 전술 슬롯에 올려 터뜨리는 연계 전투(실시간 미리보기·즉시 모드·AUTO), 적 강공격 예고를 막는 COUNTER 패링, 유물 12종 장착·구매, 로그라이트 무한의 탑(축복 3택1), 카드 각성 ★5, v1~v4 세이브 마이그레이션과 라이브·허브 동기화까지 완료.",
+      "source": "handoff"
+    },
     {
       "id": "h20261211-aeb3d30d",
       "title": "🃏 무한의 군주 카드 RPG v4 업그레이드 및 배포",
       "category": "웹 게임",
       "state": "done",
       "started_kst": "2026-12-11 15:33",
-      "finished_kst": "2026-12-11 15:51",
-      "elapsed_seconds": 1083,
-      "elapsed_text": "18분 3초",
+      "finished_kst": "2026-12-11 15:52",
+      "elapsed_seconds": 1136,
+      "elapsed_text": "18분 56초",
       "summary": "카드 RPG v4 100배 업그레이드 — 희귀도 홀로그램·오라, 챕터별 배경 연출, 크리티컬·약점·체인 팝업, 1·2·3배속, 상성·콤보 가이드, 덱 시너지 미리보기, 도감 필터, 강화 UX·업적·별점 보상·BGM을 넣고 라이브·허브 동기화까지 완료.",
       "source": "handoff"
     },
