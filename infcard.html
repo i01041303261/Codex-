@@ -1,10 +1,12 @@
 <!doctype html>
+<!-- 무한의 군주 카드 RPG · v5.0 tactical-combo build 2026-12-11 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>무한의 군주 — 카드 RPG</title>
-<meta name="description" content="무한의 군주: 마나 코스트·약점 브레이크·속성 콤보로 싸우는 다크 판타지 카드 RPG. 30챕터 × 30스테이지, 카드 소환·덱 편성·강화·도감·아레나.">
+<title>무한의 군주 — 카드 RPG v5</title>
+<meta name="description" content="무한의 군주 v5: 3장 전술 연계·카운터 패링·유물 빌드·무한의 탑으로 싸우는 다크 판타지 카드 RPG. 30챕터 × 30스테이지, 카드 소환·각성·덱 편성·도감·아레나.">
+<meta name="game-version" content="v5.0">
 <meta name="theme-color" content="#08050f">
 <style>
 /* ════════════════ 0 · 기반 ════════════════ */
@@ -98,7 +100,9 @@ canvas{display:block}
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 0 rgba(58,29,0,.9)) drop-shadow(0 0 30px rgba(245,201,106,.35));
 }
-.title-sub{color:#cbb6ee;font-size:12.5px;line-height:1.7;max-width:330px;margin:2px 0 18px;opacity:.92}
+.title-sub{color:#cbb6ee;font-size:12.5px;line-height:1.7;max-width:330px;margin:2px 0 10px;opacity:.92}
+.title-v5{display:inline-block;margin:0 0 18px;padding:3px 11px;border-radius:20px;font-size:10px;font-weight:900;letter-spacing:1px;color:#ffe9a8;
+  background:linear-gradient(135deg,rgba(245,201,106,.16),rgba(79,182,255,.14));border:1px solid rgba(245,201,106,.5);box-shadow:0 0 14px rgba(245,201,106,.2)}
 .title-actions{display:flex;flex-direction:column;gap:9px;align-items:center;width:min(280px,80vw)}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-9px) rotate(var(--rot,0deg))}}
 .title-foot{position:absolute;bottom:14px;left:0;right:0;font-size:10.5px;color:#6f6190;letter-spacing:.4px}
@@ -733,8 +737,93 @@ canvas{display:block}
 .guide-row .lb{font-size:9.5px;letter-spacing:1.5px;color:#8a7aa8;font-weight:800;min-width:52px}
 .guide-sec{font-size:9.5px;letter-spacing:2px;color:#c9b6e8;font-weight:900;margin:12px 0 2px}
 
+/* ════════════════ 5-V5 · 전술 연계 · 카운터 · 유물 · 탑 ════════════════ */
+/* 전술 슬롯 바 */
+.b-tac{flex:0 0 auto;display:flex;align-items:stretch;gap:6px;padding:6px 7px;background:linear-gradient(180deg,rgba(30,17,52,.99),rgba(17,10,32,.99));border-top:1px solid rgba(245,201,106,.18);position:relative;z-index:5}
+.tac-slots{display:flex;gap:4px;flex:0 0 auto}
+.tac-slot{position:relative;width:clamp(40px,11.5vw,54px);aspect-ratio:11/15;border-radius:8px;border:1px dashed rgba(255,255,255,.16);background:rgba(0,0,0,.34);display:flex;align-items:center;justify-content:center;font-size:9px;color:#6d5f88;cursor:pointer;transition:.16s;overflow:hidden}
+.tac-slot .n{position:absolute;left:2px;top:1px;font-size:7.5px;font-weight:900;color:#ffd45e;z-index:3;text-shadow:0 1px 2px #000}
+.tac-slot .nm{position:absolute;left:0;right:0;bottom:0;font-size:7px;font-weight:800;text-align:center;padding:7px 1px 1px;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.tac-slot .cst{position:absolute;right:2px;top:1px;font-size:7px;font-weight:900;color:#a8d8ff;z-index:3;text-shadow:0 1px 2px #000}
+.tac-slot canvas{position:absolute;inset:0;width:100%;height:100%}
+.tac-slot.filled{border-style:solid;border-color:rgba(245,201,106,.55);box-shadow:0 0 10px rgba(245,201,106,.25)}
+.tac-slot.on{border-color:#ffe9a8}
+.tac-slot .x{position:absolute;right:0;bottom:0;z-index:4;font-size:8px;padding:1px 3px;border-radius:4px 0 6px 0;background:rgba(255,64,90,.8);color:#fff;font-weight:900}
+.tac-slot .ord{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.tac-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.tac-prev{font-size:10px;font-weight:800;color:#ffe9b8;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tac-prev em{font-style:normal;color:#9ae070}
+.tac-prev s{text-decoration:none;color:#8fd8ff}
+.tac-badges{display:flex;gap:3px;flex-wrap:wrap;max-height:26px;overflow:hidden}
+.tac-badge{font-size:8px;font-weight:900;padding:1px 5px;border-radius:5px;background:rgba(176,123,255,.16);border:1px solid rgba(176,123,255,.45);color:#e6d6ff;white-space:nowrap}
+.tac-badge.gold{background:rgba(245,201,106,.14);border-color:rgba(245,201,106,.5);color:#ffe9a8}
+.tac-badge.blue{background:rgba(79,182,255,.14);border-color:rgba(79,182,255,.45);color:#c8ecff}
+.tac-side{display:flex;flex-direction:column;gap:3px;flex:0 0 auto}
+.tac-mode{font-size:8.5px;font-weight:900;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#cbb8e8;white-space:nowrap}
+.tac-mode.instant{background:rgba(255,140,60,.14);border-color:rgba(255,140,60,.5);color:#ffd0a0}
+.tac-fire{font-size:11px;font-weight:900;padding:4px 9px;border-radius:8px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;line-height:1.15;
+  background:linear-gradient(180deg,rgba(245,201,106,.95),rgba(184,134,47,.95));color:#3a2300;border:1px solid #ffe9a8;box-shadow:0 2px 0 #6d4408,0 0 14px rgba(245,201,106,.4)}
+.tac-fire small{font-size:7.5px;font-weight:800;opacity:.85}
+.tac-fire:disabled{filter:grayscale(.75) brightness(.7);box-shadow:none}
+.tac-fire:not(:disabled){animation:tacFirePulse 2.6s ease-in-out infinite}
+@keyframes tacFirePulse{0%,100%{box-shadow:0 2px 0 #6d4408,0 0 10px rgba(245,201,106,.3)}50%{box-shadow:0 2px 0 #6d4408,0 0 22px rgba(245,201,106,.75)}}
+.hcard.queued{filter:brightness(.55) grayscale(.35);transform:translateY(-2px) scale(.96)}
+.hcard .hslot{position:absolute;right:2px;top:2px;z-index:4;font-size:8px;font-weight:900;padding:1px 4px;border-radius:5px;background:rgba(245,201,106,.92);color:#3a2300}
+/* 강공격 예고 · 카운터 */
+.charge-warn{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:1px;pointer-events:none;
+  padding:4px 11px;border-radius:10px;background:rgba(48,4,14,.86);border:1px solid rgba(255,84,104,.65);box-shadow:0 0 18px rgba(255,60,80,.4)}
+.charge-warn.on{display:flex;animation:chargePulse 1.5s ease-in-out infinite}
+.charge-warn b{font-size:10px;font-weight:900;color:#ffb8c2;letter-spacing:.5px}
+.charge-warn span{font-size:10.5px;font-weight:900;color:#fff}
+.charge-warn i{font-style:normal;font-size:8px;color:#ff9aa8}
+@keyframes chargePulse{0%,100%{box-shadow:0 0 12px rgba(255,60,80,.3)}50%{box-shadow:0 0 26px rgba(255,60,80,.75)}}
+.counter-banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:9;text-align:center}
+.counter-banner.on{animation:counterIn 1.25s var(--ease) forwards}
+.counter-banner b{display:block;font-size:clamp(22px,7vw,40px);font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 24px #7fd4ff,0 0 48px #4fb6ff,0 3px 0 #0a2a44}
+.counter-banner span{display:block;font-size:11px;letter-spacing:3px;color:#bfe8ff;font-weight:800}
+@keyframes counterIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-8deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(1deg)}32%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1.02)}}
+/* 유물 · 탑 */
+.relic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px;margin-top:8px}
+.relic-card{position:relative;padding:9px;border-radius:12px;background:linear-gradient(160deg,rgba(32,20,56,.95),rgba(12,7,24,.95));border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:.16s;display:flex;flex-direction:column;gap:3px}
+.relic-card:active{transform:scale(.98)}
+.relic-card.eq{border-color:rgba(245,201,106,.8);box-shadow:0 0 16px rgba(245,201,106,.28);background:linear-gradient(160deg,rgba(64,44,20,.9),rgba(18,10,28,.96))}
+.relic-card.lock{opacity:.68}
+.relic-card .ri{font-size:20px;line-height:1}
+.relic-card b{font-size:11.5px;color:#f6f0ff}
+.relic-card span{font-size:10px;color:#b8a8d8;line-height:1.35}
+.relic-card .pr{margin-top:auto;font-size:10px;font-weight:900;color:#ffd45e}
+.relic-card .eqtag{position:absolute;right:7px;top:6px;font-size:8px;font-weight:900;padding:1px 5px;border-radius:5px;background:rgba(245,201,106,.92);color:#3a2300}
+.rel-slots{display:flex;gap:6px;margin:8px 0 2px}
+.rel-slot{flex:1;min-height:52px;border-radius:10px;border:1px dashed rgba(255,255,255,.16);background:rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;color:#7a6b98;padding:4px;cursor:pointer}
+.rel-slot.filled{border-style:solid;border-color:rgba(245,201,106,.6);color:#ffe9a8;background:rgba(60,42,16,.35)}
+.rel-slot .ri{font-size:17px;line-height:1}
+.rel-slot b{font-size:9.5px;color:#f6f0ff}
+.bless-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.bless-chip{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:7px;background:rgba(79,182,255,.12);border:1px solid rgba(79,182,255,.4);color:#c8ecff}
+.bless-pick{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bless-opt{display:flex;gap:9px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:left;
+  background:linear-gradient(135deg,rgba(40,26,70,.95),rgba(14,8,26,.95));border:1px solid rgba(176,123,255,.4);transition:.15s}
+.bless-opt:active{transform:scale(.985)}
+.bless-opt .bi{font-size:24px}
+.bless-opt b{display:block;font-size:12.5px;color:#ffe9a8}
+.bless-opt span{display:block;font-size:10.5px;color:#b8a8d8}
+.tower-hero{position:relative;padding:13px;border-radius:14px;background:linear-gradient(160deg,rgba(50,24,86,.95),rgba(12,6,24,.96));border:1px solid rgba(245,201,106,.3);text-align:center}
+.tower-hero .fl{font-size:clamp(30px,10vw,46px);font-weight:900;color:#ffe9a8;text-shadow:0 0 24px rgba(245,201,106,.5);line-height:1.05}
+.tower-hero .fl small{font-size:12px;color:#c9b6e8;font-weight:800}
+.tower-hero p{font-size:10.5px;color:#b8a8d8;margin:5px 0 0}
+.star-pips{display:flex;gap:2px;justify-content:center;margin:3px 0}
+.star-pips i{font-style:normal;font-size:12px;color:rgba(255,255,255,.18)}
+.star-pips i.on{color:#ffd45e;text-shadow:0 0 8px rgba(255,196,77,.8)}
+.badge-awk{position:absolute;left:2px;bottom:2px;font-size:7px;font-weight:900;padding:1px 3px;border-radius:4px;background:linear-gradient(180deg,#ffe9a8,#f5c96a);color:#3a2300;z-index:4}
+
 @media (max-width:430px){
   .status-strip .schip{font-size:9px;padding:2px 5px}
+  .tac-prev{font-size:9px}
+  .tac-badge{font-size:7.5px}
+  .b-tac{padding:5px 5px;gap:4px}
+  .tac-slot{width:clamp(34px,10vw,46px)}
+  .tac-fire{font-size:10px;padding:3px 7px}
+  .relic-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
   .combo-hint{font-size:9.5px;max-width:58%}
   .b-prog b{display:none}
   .icobtn.gdbtn{font-size:12px}
@@ -759,6 +848,7 @@ canvas{display:block}
     <div class="kicker">Infinite Card Saga</div>
     <div class="title-logo">무한의 군주</div>
     <p class="title-sub">카드의 왕이 금단의 카드를 열었다.<br>수천억 장의 카드가 차원 너머로 흩어졌다.</p>
+    <div class="title-v5">V5 · 전술 연계 · COUNTER · 유물 · 무한의 탑</div>
     <div class="title-actions">
       <button class="btn gold lg block" id="btnStart">⚔️ 모험 시작</button>
       <button class="btn ghost block" id="btnContinue" style="display:none">이어하기</button>
@@ -829,10 +919,20 @@ canvas{display:block}
       <div class="break-banner" id="breakBanner"></div>
       <div class="excut" id="exCut"><div class="exrays"></div><div class="exword">OVERDRIVE</div><div class="exsub">무한의 일격</div></div>
       <div class="boss-warn" id="bossWarn"></div>
+      <div class="charge-warn" id="chargeWarn"></div>
+      <div class="counter-banner" id="counterBanner"><b>COUNTER!</b><span>패링 성공 — 적 기절</span></div>
       <div class="status-strip" id="statusStrip"></div>
       <div class="combo-hint" id="comboHint"></div>
       <div id="guideBox"></div>
       <button class="tut-skip" id="btnTutSkip" style="display:none">건너뛰기</button>
+    </div>
+    <div class="b-tac" id="tacBar">
+      <div class="tac-slots" id="tacSlots"></div>
+      <div class="tac-info"><div class="tac-prev" id="tacPrev">카드를 눌러 전술 슬롯에 올려</div><div class="tac-badges" id="tacBadges"></div></div>
+      <div class="tac-side">
+        <button class="tac-mode" id="tacMode">⛓ 연계</button>
+        <button class="tac-fire" id="tacFire">⚡ 연계 발동<small id="tacCost">0마나</small></button>
+      </div>
     </div>
     <div class="b-hand" id="handEl"></div>
     <div class="b-bottom">
@@ -910,12 +1010,15 @@ const SAVE_KEY = 'infiniteLordSave_v1';
 let S = null;
 function newSave() {
   return {
-    v: 3, name: '', starter: null, gold: 300, shard: 30, keys: 0,
+    v: 5, name: '', starter: null, gold: 300, shard: 30, keys: 0,
     cards: {}, lv: {}, dex: {}, deck: [],
     prog: { c: 0, s: 0 }, wins: 0, plays: 0,
     arenaPts: 0, arenaWins: 0, arenaLoses: 0, arenaTier: 0,
     tutDone: false, muted: false, pity: 0, totalPulls: 0, bestRare: -1, created: Date.now(),
-    ach: {}, stars: {}, speed: 1, bgm: true
+    ach: {}, stars: {}, speed: 1, bgm: true,
+    /* ── v5 ── */
+    relics: ['rl_manawell', 'rl_bulwark'], relicOwn: { rl_manawell: 1, rl_bulwark: 1 },
+    awk: {}, tower: { best: 0, runs: 0, clears: 0 }, qmode: 'queue', counters: 0
   };
 }
 function normalizeSave(d) {
@@ -934,14 +1037,28 @@ function normalizeSave(d) {
   out.stars = (d.stars && typeof d.stars === 'object') ? d.stars : {};
   out.speed = [1, 2, 3].indexOf(+d.speed) >= 0 ? +d.speed : 1;
   out.bgm = d.bgm === false ? false : true;
+  /* ── v5 마이그레이션: 기존 v1~v4 세이브의 모든 값을 그대로 두고 새 필드만 채운다 ── */
+  const isLegacy = !(+d.v >= 5);
+  out.relicOwn = (d.relicOwn && typeof d.relicOwn === 'object') ? Object.assign({}, d.relicOwn) : {};
+  if (isLegacy && !Object.keys(out.relicOwn).length) out.relicOwn = { rl_manawell: 1, rl_bulwark: 1 };
+  out.relics = Array.isArray(d.relics) ? d.relics.filter((id, i, a) => a.indexOf(id) === i && (typeof RELIC_BY === 'undefined' || RELIC_BY[id]) && out.relicOwn[id]).slice(0, 3) : [];
+  if (isLegacy && !out.relics.length) out.relics = Object.keys(out.relicOwn).slice(0, 3);
+  out.awk = (d.awk && typeof d.awk === 'object') ? Object.assign({}, d.awk) : {};
+  Object.keys(out.awk).forEach(k => { out.awk[k] = clamp(+out.awk[k] || 1, 1, 5); });
+  const tw = (d.tower && typeof d.tower === 'object') ? d.tower : {};
+  out.tower = { best: Math.max(0, +tw.best || 0), runs: Math.max(0, +tw.runs || 0), clears: Math.max(0, +tw.clears || 0) };
+  out.qmode = d.qmode === 'instant' ? 'instant' : 'queue';
+  out.counters = Math.max(0, +d.counters || 0);
+  out.v = 5;
   return out;
 }
 function loadSave() { try { const d = localStorage.getItem(SAVE_KEY); return d ? JSON.parse(d) : null; } catch (e) { return null; } }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
 function cardLv(id) { return (S && S.lv[id]) || 1; }
+function cardStar(id) { return clamp((S && S.awk && S.awk[id]) || 1, 1, 5); }
 function cardPower(c) {
   if (!c) return null;
-  const m = 1 + (cardLv(c.id) - 1) * .12;
+  const m = (1 + (cardLv(c.id) - 1) * .12) * (1 + (cardStar(c.id) - 1) * .12);
   return Object.assign({}, c, { val: Math.round(c.val * m) });
 }
 function ownList() { return Object.keys(S.cards).filter(id => S.cards[id] > 0 && CARD_BY[id]); }
@@ -3288,6 +3405,7 @@ function newBattle(cfg) {
     foes: [], log: [], pops: [], parts: [], rings: [], slashes: [], beams: [], amb: [], amb2: [],
     shake: 0, flash: 0, flashCol: '#ff5a6e', speed: 1, bossPulse: 0,
     chain: 0, lastEl: null, combo: null, target: 0,
+    queue: [], countered: 0,
     auto: false, autoTimer: null,
     hero: { flash: 0, lunge: null, cast: 0 }, cast: null, intro: 1.0, boss: false,
     arena: !!cfg.arena, vw: 0, vh: 0, dpr: 1, dead: []
@@ -3322,6 +3440,16 @@ function newBattle(cfg) {
   hideBattleBanners();
   updateChain();
   startTurn(true);
+  /* v5 · 유물·축복 전투 시작 효과 */
+  if (relicHas('rl_manawell')) B.player.mana = Math.min(9, B.player.mana + 2);
+  if (relicHas('rl_bulwark')) B.player.block += 8;
+  if (blessHas('b_start')) B.player.block += 12;
+  if (cfg.tower && relicHas('rl_towerkey')) B.player.block += 10;
+  if (blessHas('b_draw')) {
+    if (!B.deck.length) { B.deck = shuffle(B.pile); B.pile = []; }
+    const bonusId = B.deck.pop(); if (bonusId) B.hand.push(bonusId);
+  }
+  renderMana(); renderHand(); updateHud(); renderTactical();
   if (B.boss) {
     const b = B.foes.find(f => f.boss);
     showBossWarn(b ? b.name : 'BOSS', cfg.title || '');
@@ -3355,8 +3483,10 @@ function startTurn(first) {
   }
   // 마나 회복 (턴마다 최대치 +, 매 턴 완충)
   B.player.manaMax = Math.min(8, 4 + Math.floor((B.turn - 1) / 3));
-  B.player.mana = B.player.manaMax;
+  B.player.mana = Math.min(9, B.player.manaMax + relicManaBonus());
+  B.player.block = 0;
   B.chain = 0; B.lastEl = null;
+  B.queue = [];
   // 핸드 보충
   while (B.hand.length < 6) {
     if (!B.deck.length) { B.deck = shuffle(B.pile); B.pile = []; if (!B.deck.length) break; }
@@ -3367,13 +3497,18 @@ function startTurn(first) {
     else if (!B.hand.includes('c_farmer')) { if (!B.hand.length) B.hand.push('c_farmer'); else B.hand[0] = 'c_farmer'; }
   }
   B.phase = 'play';
-  renderMana(); renderHand(); updateHud(); updateChain(); updateExBtn(); updateAutoBtn();
+  renderMana(); renderHand(); updateHud(); updateChain(); updateExBtn(); updateAutoBtn(); renderTactical();
   logMsg('— ' + B.turn + '턴 — 마나 ' + B.player.mana);
   if (!first) { showBanner('TURN ' + B.turn); SFX.turn(); }
-  // 적 예고
+  // 적 예고 (v5: 일정 확률로 강공격 예고 → 방어·BREAK·기절로 COUNTER)
   B.foes.forEach(f => {
-    if (f.hp > 0 && !f.broken) { f.pendingAct = f.act; f.tele = 0; }
+    if (f.hp > 0 && !f.broken) {
+      const chargeP = f.boss ? .4 : f.elite ? .32 : .22;
+      f.pendingAct = (Math.random() < chargeP) ? 'charge' : f.act;
+      f.tele = 0;
+    }
   });
+  updateChargeWarn();
   if (B.auto) scheduleAuto();
 }
 
@@ -3516,7 +3651,7 @@ function updateChain() {
 /* ── 게이지 ── */
 function gainOD(n) {
   if (!B) return;
-  B.player.od = clamp(B.player.od + n, 0, 100);
+  B.player.od = clamp(B.player.od + n * relicOdMul(), 0, 100);
   updateExBtn(); updateHud();
 }
 
@@ -3524,10 +3659,10 @@ function gainOD(n) {
 function dealDmg(foe, amount, opts) {
   opts = opts || {};
   if (!foe || foe.hp <= 0) return 0;
-  let dmg = Math.round((amount + (opts.flat ? 0 : B.player.atkBuff)) * (opts.mul || 1));
+  let dmg = Math.round((amount + (opts.flat ? 0 : B.player.atkBuff)) * (opts.mul || 1) * relicDmgMul());
   if (opts.el && foeWeak(foe, opts.el)) dmg = Math.round(dmg * 1.25);
   if (foe.broken) dmg = Math.round(dmg * 1.5);
-  const crit = opts.crit === false ? false : Math.random() < (opts.critChance == null ? .12 : opts.critChance);
+  const crit = opts.crit === false ? false : Math.random() < (opts.critChance == null ? .12 : opts.critChance) + relicCritBonus();
   if (crit) dmg = Math.round(dmg * 1.65);
   let absorbed = 0;
   if (!opts.pierce && foe.block > 0) {
@@ -3567,7 +3702,7 @@ function dealDmg(foe, amount, opts) {
 function healPlayer(amount) {
   if (!B) return;
   const before = B.player.hp;
-  B.player.hp = Math.min(B.player.maxhp, B.player.hp + amount);
+  B.player.hp = Math.min(B.player.maxhp, B.player.hp + Math.round(amount * relicHealMul()));
   const gained = B.player.hp - before;
   if (gained > 0) addPop(heroPos().x, heroPos().y - B.vh * .32, '+' + gained, '#5ce08a', 1.2);
   addParts(heroPos().x, heroPos().y - B.vh * .2, '#7dffb0', 20, 'heal');
@@ -3575,8 +3710,9 @@ function healPlayer(amount) {
 }
 function addBlock(amount) {
   if (!B) return;
-  B.player.block += amount;
-  addPop(heroPos().x, heroPos().y - B.vh * .3, '🛡+' + amount, '#7fd4ff', 1.2);
+  const gain = Math.round(amount + relicBlockBonus());
+  B.player.block += gain;
+  addPop(heroPos().x, heroPos().y - B.vh * .3, '🛡+' + gain, '#7fd4ff', 1.2);
   addRing(heroPos().x, heroPos().y - B.vh * .25, '#7fd4ff', B.vh * .12, B.vh * .3, 600, 3);
   addParts(heroPos().x, heroPos().y - B.vh * .22, '#7fd4ff', 18, 'spark');
   SFX.block();
@@ -3595,6 +3731,7 @@ function hitShield(foe, n, el) {
 }
 function breakFoe(foe) {
   if (!B || foe.broken || foe.hp <= 0) return;
+  const wasCharging = foe.pendingAct === 'charge';
   foe.broken = true; foe.stunned = 1; foe.pendingAct = null;
   B.player.mana = Math.min(B.player.manaMax + 3, B.player.mana + 1);
   gainOD(10);
@@ -3607,24 +3744,79 @@ function breakFoe(foe) {
   showBreakBanner();
   logMsg('💥 ' + foe.name + ' 브레이크! 마나 +1');
   renderMana(); renderHand(); updateHud();
+  // v5 · BREAK 추격타 / 파쇄 / 강공격 차단 카운터
+  if (relicHas('rl_pursuit') || blessHas('b_break')) {
+    const extra = (relicHas('rl_pursuit') ? 8 : 0) + (blessHas('b_break') ? 10 : 0);
+    aliveFoes().forEach((f, k) => {
+      if (f === foe || f.hp <= 0) return;
+      setTimeout(() => {
+        if (!B || f.hp <= 0) return;
+        addSlash(f.x, f.y - f.h * .45, '#ffd08a', f.h * .9, rndF(-1.2, -.2));
+        dealDmg(f, extra, { el: 'prism', critChance: 0, flat: true });
+      }, T(160 + k * 90));
+    });
+  }
+  if (wasCharging) setTimeout(() => { if (B) counterCharging(foe, 'break'); }, T(260));
+}
+
+/* ── v5 · COUNTER / 패링 ── */
+function showCounterBanner() {
+  const el = $('counterBanner'); if (!el) return;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
+function counterCharging(foe, kind) {
+  if (!B) return false;
+  if (!foe) foe = aliveFoes().find(f => f.pendingAct === 'charge');
+  if (!foe || foe.hp <= 0 || foe.countered) return false;
+  foe.countered = true; foe.pendingAct = null; foe.stunned = 1;
+  B.countered = (B.countered || 0) + 1;
+  if (S) { S.counters = (S.counters || 0) + 1; save(); }
+  const parry = kind !== 'break';
+  B.player.mana = Math.min(9, B.player.mana + 1 + (relicHas('rl_parry') ? 1 : 0));
+  gainOD(20 + (relicHas('rl_parry') ? 15 : 0));
+  flash('#bfe8ff', .55); shake(13);
+  addPop(foe.x, foe.y - foe.h * .9, 'COUNTER!', '#bfe8ff', 1.7, true);
+  addRing(foe.x, foe.y - foe.h * .45, '#bfe8ff', foe.h * .12, foe.h * 1.05, 620, 4);
+  addParts(foe.x, foe.y - foe.h * .45, '#bfe8ff', 26, 'spark');
+  SFX.burst(4); SFX.block();
+  showCounterBanner();
+  const dmg = Math.round((parry ? 10 + playerLevel() * 2 : 8) + (blessHas('b_para') ? 12 : 0));
+  setTimeout(() => {
+    if (!B || foe.hp <= 0) return;
+    addSlash(foe.x, foe.y - foe.h * .45, '#ffffff', foe.h * 1.1, rndF(-1.2, -.3));
+    dealDmg(foe, dmg, { el: 'prism', critChance: 0, flat: true });
+    if (!aliveFoes().length) setTimeout(() => { if (B && B.phase !== 'end') win(); }, T(700));
+  }, T(180));
+  logMsg('✋ ' + (parry ? '패링' : '격파') + ' COUNTER! ' + foe.name + ' 기절 · 마나 +1 · EX +' + (relicHas('rl_parry') ? '35' : '20'));
+  renderMana(); updateHud(); renderTactical();
+  return true;
+}
+function updateChargeWarn() {
+  const el = $('chargeWarn'); if (!el) return;
+  if (!B || B.phase === 'end') { el.classList.remove('on'); return; }
+  const fs = aliveFoes().filter(f => f.pendingAct === 'charge');
+  if (!fs.length) { el.classList.remove('on'); el.innerHTML = ''; return; }
+  el.innerHTML = '<b>⚠ 강공격 예고</b><span>' + fs.map(f => esc(f.name)).join(' · ') + '</span><i>방어·BREAK·기절로 COUNTER!</i>';
+  el.classList.add('on');
 }
 
 /* ── 카드 사용 ── */
-function useCardAt(i) {
-  if (!B || B.phase !== 'play') return;
-  const id = B.hand[i]; if (!id) return;
-  const c = CARD_BY[id]; if (!c) return;
+function cardFire(id, opts) {
+  opts = opts || {};
+  if (!B) return false;
+  const c = CARD_BY[id]; if (!c) return false;
   const cost = cardCost(c);
-  if (B.player.mana < cost) { toast('마나가 부족해 · ' + cost + ' 필요'); SFX.gemBad(); return; }
+  if (B.player.mana < cost) { if (!opts.silent) { toast('마나가 부족해 · ' + cost + ' 필요'); SFX.gemBad(); } return false; }
+  const hi = B.hand.indexOf(id); if (hi < 0) return false;
   const prevEl = B.lastEl;
   hideBattleBanners();
   const el = c.el || 'arcane';
   B.player.mana -= cost;
-  B.hand.splice(i, 1);
+  B.hand.splice(hi, 1);
   B.pile.push(id);
   B.chain++;
   B.lastEl = el;
-  const mul = 1 + .15 * (B.chain - 1);
+  const mul = 1 + .15 * (B.chain - 1) + (opts.chainBonus || 0);
   B.hero.cast = performance.now();
   B.cast = { name: c.name, el: el, t0: performance.now() };
   const col = elData(el).col;
@@ -3636,10 +3828,163 @@ function useCardAt(i) {
   const cb = prevEl ? COMBO[prevEl + '>' + el] : null;
   if (cb) triggerCombo(cb, cp, el, mul);
   updateChain();
-  renderMana(); renderHand(); updateHud(); updateExBtn();
+  renderMana(); renderHand(); updateHud(); updateExBtn(); updateChargeWarn();
   if (typeof TUT !== 'undefined' && TUT.active) tutHook('card');
+  if (!B) return true;
+  if (!aliveFoes().length) { setTimeout(() => { if (B && B.phase !== 'end') win(); }, T(650)); return true; }
+  return true;
+}
+function useCardAt(i) {
   if (!B || B.phase !== 'play') return;
-  if (!aliveFoes().length) { setTimeout(() => { if (B && B.phase !== 'end') win(); }, T(650)); return; }
+  const id = B.hand[i]; if (!id) return;
+  const c = CARD_BY[id]; if (!c) return;
+  const cost = cardCost(c);
+  if (B.player.mana < cost) { toast('마나가 부족해 · ' + cost + ' 필요'); SFX.gemBad(); return; }
+  cardFire(id);
+  if (!B || B.phase !== 'play') return;
+  if (B.auto) scheduleAuto();
+}
+
+/* ── v5 · 전술 연계 슬롯 ── */
+function queueCost() { return (B ? B.queue : []).reduce((a, id) => a + (CARD_BY[id] ? cardCost(CARD_BY[id]) : 0), 0); }
+function queueAdd(id) {
+  if (!B || B.phase !== 'play') return;
+  const c = CARD_BY[id]; if (!c) return;
+  if (B.queue.length >= 3) { toast('전술 슬롯은 3장까지야'); SFX.gemBad(); return; }
+  if (B.queue.indexOf(id) >= 0) { toast('이미 슬롯에 올라 있어'); return; }
+  const cost = cardCost(c);
+  if (queueCost() + cost > B.player.mana) { toast('마나가 부족해 · 남은 ' + (B.player.mana - queueCost())); SFX.gemBad(); return; }
+  B.queue.push(id);
+  SFX.draw();
+  renderHand(); renderTactical();
+  if (typeof TUT !== 'undefined' && TUT.active) tutHook('card');
+}
+function queueRemove(i) {
+  if (!B || B.phase !== 'play') return;
+  B.queue.splice(i, 1); SFX.back(); renderHand(); renderTactical();
+}
+function queuePreview() {
+  const q = (B ? B.queue : []).map(id => CARD_BY[id]).filter(Boolean);
+  if (S && S.qmode === 'instant') return { html: '즉시 사용 모드 — 카드를 누르면 바로 발동해', badges: '<span class="tac-badge blue">⚡ 1장 즉시</span>' };
+  if (!q.length) return { html: '카드를 눌러 전술 슬롯에 올려 · 최대 3장', badges: '' };
+  let chain = (B.chain || 0), lastEl = B.lastEl;
+  let dmgMin = 0, dmgMax = 0, block = 0, heal = 0, manaGain = 0, comboN = 0;
+  const badges = [], seen = {};
+  const t = curTarget(), foeCount = Math.max(1, aliveFoes().length);
+  const bonus = (q.length >= 3 && relicHas('rl_chain')) ? .35 : 0;
+  q.forEach(c => {
+    const el = c.el || 'arcane';
+    chain++;
+    const mul = 1 + .15 * (chain - 1) + bonus;
+    const cp = cardPower(c);
+    const weak = t && foeWeak(t, el);
+    const add = (v, hits) => {
+      const base = v * (hits || 1) * mul * (weak ? 1.25 : 1) * (blessHas('b_atk') ? 1.18 : 1);
+      dmgMin += base * .9; dmgMax += base * 1.4;
+    };
+    switch (c.eff) {
+      case 'dmg': case 'pierce': case 'stun': case 'drain': case 'genesis': case 'gold': add(cp.val); break;
+      case 'multi': add(cp.val, cp.val >= 7 ? 3 : 2); break;
+      case 'all': add(cp.val, foeCount); break;
+      case 'block': block += cp.val + relicBlockBonus(); break;
+      case 'guard': block += cp.val + relicBlockBonus(); heal += cp.val * .5; break;
+      case 'heal': heal += cp.val; break;
+      case 'buff': dmgMin += 3; dmgMax += 6; break;
+      case 'reroll': manaGain += cp.val + 1; break;
+    }
+    const cb = lastEl ? COMBO[lastEl + '>' + el] : null;
+    if (cb && !seen[cb.n]) { seen[cb.n] = 1; comboN++; badges.push('<span class="tac-badge">✦ ' + esc(cb.n) + '</span>'); }
+    lastEl = el;
+  });
+  const parts = [];
+  if (dmgMax > 0) parts.push('피해 <b>~' + fmt(Math.round((dmgMin + dmgMax) / 2)) + '</b>');
+  if (block > 0) parts.push('<s>방어 +' + Math.round(block) + '</s>');
+  if (heal > 0) parts.push('<em>회복 +' + Math.round(heal * relicHealMul()) + '</em>');
+  if (manaGain > 0) parts.push('마나 +' + manaGain);
+  let html = (parts.length ? parts.join(' · ') : '효과 준비') + ' <span style="opacity:.5">· ' + q.length + '연계</span>';
+  if (bonus) badges.unshift('<span class="tac-badge gold">⛓ 3연계 +35%</span>');
+  if (q.length >= 3) badges.unshift('<span class="tac-badge blue">✧ 삼중 연계</span>');
+  if (comboN && (relicHas('rl_reso') || blessHas('b_combo'))) badges.push('<span class="tac-badge">🔷 공명 증폭</span>');
+  if (aliveFoes().some(f => f.pendingAct === 'charge') && q.some(c => ['block', 'guard', 'stun'].indexOf(c.eff) >= 0))
+    badges.push('<span class="tac-badge gold">✋ COUNTER 찬스</span>');
+  return { html, badges: badges.join('') };
+}
+function renderTactical() {
+  if (!B) return;
+  const slots = $('tacSlots'); if (!slots) return;
+  slots.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const id = B.queue[i];
+    const d = document.createElement('div');
+    d.className = 'tac-slot' + (id ? ' filled' : '');
+    if (id && CARD_BY[id]) {
+      const c = CARD_BY[id];
+      const n = document.createElement('div'); n.className = 'n'; n.textContent = i + 1; d.appendChild(n);
+      const cv = document.createElement('canvas'); cv.width = 110; cv.height = 150; d.appendChild(cv);
+      drawCardFace(cv, cardPower(c), { lv: cardLv(id), compact: true });
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = c.name; d.appendChild(nm);
+      const cs = document.createElement('div'); cs.className = 'cst'; cs.textContent = cardCost(c); d.appendChild(cs);
+      const x = document.createElement('div'); x.className = 'x'; x.textContent = '✕'; d.appendChild(x);
+      d.onclick = () => queueRemove(i);
+    } else {
+      d.textContent = '＋';
+      d.onclick = () => { toast('손패 카드를 눌러 슬롯에 올려'); SFX.ui(); };
+    }
+    slots.appendChild(d);
+  }
+  const prev = queuePreview();
+  const pe = $('tacPrev'); if (pe) pe.innerHTML = prev.html;
+  const bd = $('tacBadges'); if (bd) bd.innerHTML = prev.badges || '';
+  const cnt = B.queue.length, total = queueCost();
+  const fb = $('tacFire');
+  if (fb) {
+    fb.disabled = !(B.phase === 'play' && cnt > 0);
+    fb.innerHTML = '⚡ ' + (S.qmode === 'instant' ? '즉시' : '연계') + ' 발동<small>' + cnt + '장 · ' + total + '마나</small>';
+  }
+  const mo = $('tacMode');
+  if (mo) { mo.textContent = S.qmode === 'instant' ? '⚡ 즉시 사용' : '⛓ 연계 모드'; mo.classList.toggle('instant', S.qmode === 'instant'); }
+}
+function updateTacticalLive() {
+  if (!B) return;
+  const prev = queuePreview();
+  const pe = $('tacPrev'); if (pe) pe.innerHTML = prev.html;
+  const bd = $('tacBadges'); if (bd) bd.innerHTML = prev.badges || '';
+  const fb = $('tacFire');
+  if (fb) {
+    const cnt = B.queue.length, total = queueCost();
+    fb.disabled = !(B.phase === 'play' && cnt > 0);
+    fb.innerHTML = '⚡ ' + (S.qmode === 'instant' ? '즉시' : '연계') + ' 발동<small>' + cnt + '장 · ' + total + '마나</small>';
+  }
+  const mo = $('tacMode');
+  if (mo) { mo.textContent = S.qmode === 'instant' ? '⚡ 즉시 사용' : '⛓ 연계 모드'; mo.classList.toggle('instant', S.qmode === 'instant'); }
+}
+function fireQueue() {
+  if (!B || B.phase !== 'play') return;
+  const ids = B.queue.slice();
+  if (!ids.length) { toast('전술 슬롯이 비어 있어'); SFX.gemBad(); return; }
+  B.queue = []; B.phase = 'combo';
+  hideBattleBanners();
+  const three = ids.length >= 3 && relicHas('rl_chain');
+  renderHand(); renderTactical();
+  showBanner('연계 발동'); SFX.draw();
+  logMsg('⛓ 연계 발동 — ' + ids.length + '장');
+  let k = 0;
+  const step = () => {
+    if (!B || B.phase === 'end') return;
+    if (k >= ids.length) { finishQueue(); return; }
+    const id = ids[k++];
+    cardFire(id, { chainBonus: three ? .35 : 0, silent: k > 1 });
+    if (!B) return;
+    if (!aliveFoes().length) { setTimeout(() => { if (B && B.phase !== 'end') win(); }, T(700)); return; }
+    if (k >= ids.length) { setTimeout(finishQueue, T(420)); return; }
+    setTimeout(step, T(400));
+  };
+  setTimeout(step, T(160));
+}
+function finishQueue() {
+  if (!B || B.phase === 'end' || B.phase !== 'combo') return;
+  B.phase = 'play';
+  renderMana(); renderHand(); updateHud(); updateExBtn(); renderTactical(); updateChargeWarn();
   if (B.auto) scheduleAuto();
 }
 function resolveCard(c, opts) {
@@ -3698,8 +4043,8 @@ function resolveCard(c, opts) {
       flash(el === 'shadow' ? '#b47bff' : el === 'bolt' ? '#bfe0ff' : '#ffd0a0', .25);
       break;
     }
-    case 'block': addBlock(c.val); break;
-    case 'guard': addBlock(c.val); healPlayer(Math.round(c.val * .5)); break;
+    case 'block': addBlock(c.val); counterCharging(null, 'parry'); break;
+    case 'guard': addBlock(c.val); healPlayer(Math.round(c.val * .5)); counterCharging(null, 'parry'); break;
     case 'heal': healPlayer(c.val); SFX.heal(); break;
     case 'drain': {
       if (t0) {
@@ -3726,11 +4071,13 @@ function resolveCard(c, opts) {
     }
     case 'stun': {
       if (t0) {
+        const wasCh = t0.pendingAct === 'charge';
         hit(t0, c.val);
         addPop(t0.x, t0.y - t0.h * .8, 'STUN', '#bfeaff', 1.1);
         addParts(t0.x, t0.y - t0.h * .5, '#bfeaff', 18, 'shard');
         SFX.stun();
         if (t0.hp > 0) { t0.pendingAct = null; t0.stunned = 1; logMsg(t0.name + ' 행동 불가'); }
+        if (wasCh && t0.hp > 0) counterCharging(t0, 'stun');
       }
       break;
     }
@@ -3782,6 +4129,7 @@ function resolveCard(c, opts) {
 /* ── 속성 콤보 ── */
 function triggerCombo(cb, cp, el, mul) {
   if (!B) return;
+  mul = (mul || 1) * relicResoMul();
   B.combo = cb.n;
   showCombo(cb.n, cb.d);
   gainOD(8);
@@ -3895,9 +4243,10 @@ function endTurn() {
   if (!B || B.phase !== 'play') return;
   B.phase = 'enemy';
   B.chain = 0; B.lastEl = null; B.combo = null;
+  B.queue = [];
   hideBattleBanners();
   updateChain();
-  renderHand();
+  renderHand(); renderTactical(); updateChargeWarn();
   clearTimeout(B.autoTimer);
   // 독 틱
   aliveFoes().forEach(f => {
@@ -3974,6 +4323,7 @@ function foeAct(f, done) {
   };
   const crit = Math.random() < .07;
   if (act === 'dmg') hit(crit ? Math.round(atk * 1.6) : atk, '공격');
+  else if (act === 'charge') hit(Math.round(atk * 1.9), '강공격');
   else if (act === 'dmgall') hit(Math.round(atk * .75), '강타');
   else if (act === 'block') { f.block += Math.round(atk * .8); addPop(f.x, f.y - f.h * .7, '🛡' + Math.round(atk * .8), '#7fd4ff', 1); SFX.block(); logMsg(f.name + ' 방어'); setTimeout(() => done && done(), T(320)); }
   else if (act === 'poison') {
@@ -4012,8 +4362,34 @@ function scheduleAuto() {
 function autoStep() {
   if (!B || !B.auto) return;
   if (B.phase === 'ex') { scheduleAuto(); return; }
+  if (B.phase === 'combo') { scheduleAuto(); return; }
   if (B.phase !== 'play') return;
   if (B.player.od >= 100) { fireEX(); return; }
+  if (S && S.qmode !== 'instant') {
+    if (B.queue.length >= 3) { fireQueue(); return; }
+    const remain = B.player.mana - queueCost();
+    const t = curTarget();
+    let best = -1, bestSc = -1e9;
+    B.hand.forEach((id, i) => {
+      if (B.queue.indexOf(id) >= 0) return;
+      const c = CARD_BY[id]; if (!c) return;
+      if (cardCost(c) > remain) return;
+      const el = c.el || 'arcane';
+      let sc = 0;
+      if (['dmg', 'pierce', 'multi', 'all', 'drain', 'genesis', 'stun'].indexOf(c.eff) >= 0) sc += 30;
+      if (t && foeWeak(t, el)) sc += 26;
+      if (B.lastEl && COMBO[B.lastEl + '>' + el]) sc += 18;
+      if (c.eff === 'heal' && B.player.hp < B.player.maxhp * .6) sc += 24;
+      if (c.eff === 'block') sc += (B.foes.some(f => f.pendingAct === 'charge') ? 44 : 8);
+      if (c.eff === 'guard') sc += (B.foes.some(f => f.pendingAct === 'charge') ? 36 : 12);
+      sc += c.val * .2 - cardCost(c) * 2;
+      if (sc > bestSc) { bestSc = sc; best = i; }
+    });
+    if (best >= 0 && B.hand[best]) { queueAdd(B.hand[best]); scheduleAuto(); return; }
+    if (B.queue.length) { fireQueue(); return; }
+    endTurn();
+    return;
+  }
   const idxs = playableCards();
   if (idxs.length) {
     const t = curTarget();
@@ -4044,6 +4420,7 @@ function win() {
   SFX.win();
   showBanner('VICTORY');
   const cfg = B.cfg;
+  if (cfg.tower) { towerWin(); return; }
   if (cfg.tut) {
     setTimeout(() => {
       if (!B) return;
@@ -4079,6 +4456,7 @@ function lose() {
   if (!B || B.phase === 'end') return;
   B.phase = 'end'; SFX.lose();
   B.auto = false; clearTimeout(B.autoTimer);
+  if (B.cfg.tower) { towerLose(); return; }
   const tut = !!B.cfg.tut, title = B.cfg.title;
   if (B.cfg.arena) { S.arenaLoses++; S.arenaPts = Math.max(0, S.arenaPts - Math.round((B.cfg.pts || 20) / 2)); save(); }
   setTimeout(() => {
@@ -4148,6 +4526,101 @@ function showWinModal(gold, shards, got, cfg, stars, bonus) {
   };
 }
 
+/* ── v5 · 무한의 탑 ── */
+function towerFoes(f) {
+  const kinds = ['slime', 'rat', 'mushroom', 'wolf', 'skeleton', 'golem', 'bat', 'ghost', 'imp', 'crab', 'serpent', 'knight', 'mech'];
+  const baseHp = 26 + f * 9;
+  if (f % 5 === 0) {
+    const isLord = f % 10 === 0;
+    return [{ kind: isLord ? 'lord' : 'dragon', hp: Math.round(baseHp * 3.1), boss: 1, name: (isLord ? '탑의 군주' : '탑의 비룡') + ' · ' + f + '층' }];
+  }
+  const count = f < 3 ? 1 : f < 6 ? 2 : (2 + (f >= 10 ? rnd(2) : 0));
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    out.push({ kind: pick(kinds), hp: Math.round(baseHp * (i === 0 ? 1.15 : .8)), elite: f >= 6 });
+  }
+  return out;
+}
+function towerBaseHp() { return Math.round(72 + playerLevel() * 5); }
+function startTowerRun() {
+  if (!S) return;
+  S.tower.runs = (S.tower.runs || 0) + 1; save();
+  launchTower(1, [], 0, towerBaseHp());
+}
+function launchTower(floor, bless, hp, hpMax) {
+  const f = Math.max(1, floor || 1);
+  const maxHp = hpMax || towerBaseHp();
+  show('scrBattle');
+  newBattle({
+    title: '무한의 탑 ' + f + '층', chLabel: 'TOWER', theme: pick(THEMES),
+    foes: towerFoes(f), baseHp: 30, baseAtk: 3 + f * .52,
+    playerHp: maxHp, tower: { floor: f, bless: bless || [], hpMax: maxHp },
+    gold: 0, shards: 0, after: 'tower'
+  });
+  if (hp) { B.player.hp = Math.max(1, Math.min(B.player.maxhp, Math.round(hp))); renderMana(); updateHud(); }
+  $('btnTutSkip').style.display = 'none';
+  battleRAF = requestAnimationFrame(battleLoop);
+  logMsg('🗼 ' + f + '층 — ' + (bless && bless.length ? '축복 ' + bless.length + '개' : '축복 없이 도전'));
+}
+function towerWin() {
+  if (!B) return;
+  const cfg = B.cfg, fl = cfg.tower.floor;
+  SFX.win(); showBanner('FLOOR ' + fl);
+  const gold = Math.round((30 + fl * 10) * (blessHas('b_gold') ? 1.5 : 1) * relicGoldMul());
+  const shard = Math.round(1 + fl * .35);
+  S.gold += gold; S.shard += shard;
+  S.tower.best = Math.max(S.tower.best || 0, fl);
+  S.tower.clears = (S.tower.clears || 0) + 1;
+  save(); updateCur(); checkAch();
+  const hpNow = B.player.hp, hpMax = B.player.maxhp;
+  const bless = (cfg.tower.bless || []).slice();
+  setTimeout(() => {
+    if (!B) return;
+    const pool = BLESSINGS.filter(b => bless.filter(x => x === b.id).length < 2);
+    const opts = shuffle(pool.slice()).slice(0, 3);
+    const m = modal('<div class="kicker" style="text-align:center">FLOOR ' + fl + ' CLEAR</div><h2>🗼 ' + fl + '층 돌파!</h2>' +
+      '<p class="center hint">🪙 +' + fmt(gold) + ' · 💎 +' + shard + '<br>축복 1개를 골라 더 깊이 내려가자. 다음 층은 체력을 25% 회복해 시작해.</p>' +
+      '<div class="bless-chips">' + (bless.length ? bless.map(id => '<span class="bless-chip">' + BLESS_BY[id].i + ' ' + esc(BLESS_BY[id].n) + '</span>').join('') : '<span class="bless-chip">아직 축복 없음</span>') + '</div>' +
+      '<div class="bless-pick" id="blessPick"></div>' +
+      '<div class="mbtns"><button class="btn ghost sm" id="towerStop">여기서 멈추기</button></div>', { lock: 1, wide: true });
+    const holder = m.querySelector('#blessPick');
+    opts.forEach(b => {
+      const d = document.createElement('div');
+      d.className = 'bless-opt';
+      d.innerHTML = '<div class="bi">' + b.i + '</div><div><b>' + esc(b.n) + '</b><span>' + esc(b.d) + '</span></div>';
+      d.onclick = () => {
+        SFX.buff(); closeModal();
+        if (!B) return;
+        const nhp = Math.min(hpMax, Math.round(hpNow + hpMax * .25));
+        B = null; stopBattleLoop();
+        launchTower(fl + 1, bless.concat([b.id]), nhp, hpMax);
+      };
+      holder.appendChild(d);
+    });
+    const stop = m.querySelector('#towerStop');
+    if (stop) stop.onclick = () => {
+      closeModal(); B = null; stopBattleLoop();
+      openLobbyTab('tower', true);
+      toast('무한의 탑 ' + fl + '층에서 귀환 · 최고 ' + S.tower.best + '층');
+      SFX.uiSel();
+    };
+  }, T(900));
+}
+function towerLose() {
+  if (!B) return;
+  const fl = B.cfg.tower.floor;
+  const gold = Math.round(fl * 8);
+  S.gold += gold; S.tower.runs = (S.tower.runs || 0) + 1; save(); updateCur();
+  setTimeout(() => {
+    const m = modal('<div class="kicker" style="text-align:center">TOWER END</div><h2>🗼 ' + fl + '층에서 쓰러졌다</h2>' +
+      '<p class="center">최고 기록 <b style="color:#ffe9a8">' + S.tower.best + '층</b><br>귀환 보상 🪙 +' + fmt(gold) + '</p>' +
+      '<div class="mbtns"><button class="btn primary" data-close>탑에서 나가기</button></div>', {});
+    m.querySelector('[data-close]').onclick = () => {
+      closeModal(); B = null; stopBattleLoop(); openLobbyTab('tower', true);
+    };
+  }, T(700));
+}
+
 /* ── HUD ── */
 function renderMana() {
   const el = $('manaEl'); if (!el || !B) return;
@@ -4157,19 +4630,22 @@ function renderMana() {
   for (let i = 0; i < total; i++) {
     html += '<i class="orb' + (i < p.mana ? ' on' : '') + (i >= p.manaMax ? ' bonus' : '') + '"></i>';
   }
-  html += '</div><div class="mnum"><b>' + p.mana + '</b><span>/' + p.manaMax + '</span> 마나</div>';
+  html += '</div><div class="mnum"><b>' + p.mana + '</b><span>/' + p.manaMax + '</span>' +
+    (p.mana > p.manaMax ? ' <em style="font-style:normal;color:#ffd45e">+' + (p.mana - p.manaMax) + '</em>' : '') + ' 마나</div>';
   el.innerHTML = html;
 }
 function renderHand() {
   const el = $('handEl'); if (!el || !B) return;
   const mana = B.player.mana;
+  const qcost = queueCost();
   el.innerHTML = '';
   B.hand.forEach((id, i) => {
     const c = CARD_BY[id]; if (!c) return;
     const cost = cardCost(c);
-    const ok = cost <= mana && B.phase === 'play';
+    const qi = B.queue.indexOf(id);
+    const ok = qi >= 0 || (cost <= mana - qcost && B.phase === 'play');
     const d = document.createElement('div');
-    d.className = 'hcard r-' + c.rare + ' ' + (ok ? 'ready' : 'no');
+    d.className = 'hcard r-' + c.rare + ' ' + (ok ? 'ready' : 'no') + (qi >= 0 ? ' queued' : '');
     d.dataset.i = i;
     d.style.animation = 'cardUp .24s ' + (i * .03) + 's backwards';
     const cv = document.createElement('canvas'); cv.width = 220; cv.height = 300;
@@ -4186,10 +4662,13 @@ function renderHand() {
     elc.title = elData(c.el).name;
     d.appendChild(elc);
     const eff = document.createElement('div'); eff.className = 'heff'; eff.textContent = effShort(cardPower(c)); d.appendChild(eff);
+    if (qi >= 0) { const qb = document.createElement('div'); qb.className = 'hslot'; qb.textContent = '슬롯 ' + (qi + 1); d.appendChild(qb); }
+    const st = cardStar(id); if (st > 1) { const sb = document.createElement('div'); sb.className = 'badge-awk'; sb.textContent = '★' + st; d.appendChild(sb); }
     drawCardFace(cv, cardPower(c), { lv: cardLv(id), compact: true });
     d.onclick = () => {
       if (!B || B.phase !== 'play') return;
       if (!ok) { toast('마나가 부족해 · ' + cost + ' 필요'); SFX.gemBad(); return; }
+      if (S.qmode === 'queue' && !(B.cfg && B.cfg.tut)) { queueAdd(id); return; }
       d.classList.add('fire'); setTimeout(() => useCardAt(i), 40);
     };
     d.addEventListener('pointermove', ev => {
@@ -4250,9 +4729,9 @@ function updateHud() {
     bs.textContent = parts.join(' · ');
   }
   const et = $('endTurn');
-  if (et) et.classList.toggle('pulse', B.phase === 'play' && !playableCards().length);
+  if (et) et.classList.toggle('pulse', B.phase === 'play' && !playableCards().length && !B.queue.length);
   updateExBtn();
-  updateStatusStrip(); updateBattleProgress(); updateComboHint();
+  updateStatusStrip(); updateBattleProgress(); updateComboHint(); updateChargeWarn(); updateTacticalLive();
 }
 function updateExBtn() {
   const b = $('exBtn'); if (!b) return;
@@ -4274,6 +4753,12 @@ function updateStatusStrip() {
   const out = [];
   out.push('<span class="schip turn" data-tip="turn">🕯 ' + B.turn + '턴</span>');
   out.push('<span class="schip" data-tip="foes">👹 ' + aliveFoes().length + '</span>');
+  if (B.cfg.tower) out.push('<span class="schip turn" data-tip="tower">🗼 ' + B.cfg.tower.floor + '층</span>');
+  if (B.queue.length) out.push('<span class="schip chain" data-tip="queue">⛓ ' + B.queue.length + '</span>');
+  if ((S.relics || []).length) out.push('<span class="schip buff" data-tip="relic">🔮 ' + S.relics.length + '</span>');
+  (((B.cfg.tower || {}).bless) || []).forEach(id => {
+    const b = BLESS_BY[id]; if (b) out.push('<span class="schip buff" data-tip="bless">' + b.i + ' ' + esc(b.n) + '</span>');
+  });
   if (p.block > 0) out.push('<span class="schip buff" data-tip="block">🛡 ' + p.block + '</span>');
   if (p.atkBuff > 0) out.push('<span class="schip buff" data-tip="atk">⚔ +' + p.atkBuff + '</span>');
   if (p.poisT > 0) out.push('<span class="schip debuff" data-tip="pois">☠ ' + p.pois + ' · ' + p.poisT + 'T</span>');
@@ -4291,6 +4776,10 @@ function showStatusTip(kind) {
     atk: ['⚔ 공격력 증가', '이번 전투 동안 모든 피해에 더해져. 여러 번 중첩돼.'],
     pois: ['☠ 독', '내 턴이 시작될 때마다 표시된 피해를 받고, 남은 턴이 줄어.'],
     chain: ['✦ 속성 체인', '같은 턴에 카드를 연속으로 쓰면 피해가 15%씩 늘어나. 속성 조합에 따라 강력한 콤보가 터져.'],
+    queue: ['⛓ 전술 슬롯', '손패 카드를 최대 3장까지 올리고 [연계 발동]으로 한 번에 터뜨려. 슬롯의 카드 순서대로 발동하고, 3장을 채우면 연쇄의 고리 유물이 위력을 더한다.'],
+    tower: ['🗼 무한의 탑', '층마다 적이 강해지고 돌파할 때마다 축복을 골라 빌드를 만든다. 쓰러지면 1층부터 다시.'],
+    relic: ['🔮 유물', '최대 3개 장착. 로비 🔮 유물 탭에서 장착·구매하고, 효과는 모든 전투에 적용된다.'],
+    bless: ['🎁 축복', '무한의 탑 층을 돌파할 때마다 얻는 이번 등반 한정 강화.'],
     speed: ['⏩ 배속', '1× → 2× → 3× 로 바꿔 전투 연출과 턴 진행 속도를 바꿔. 설정에도 유지돼.'],
     auto: ['AUTO', '알아서 카드를 골라 싸워. 약점 속성·콤보·회복을 계산해.'],
     weak: ['💥 약점', '적 이름 아래 표시된 속성으로 때리면 피해 +25%와 실드 감소. 실드를 다 깨면 BREAK로 기절하고 피해가 1.5배가 돼.']
@@ -4308,6 +4797,10 @@ function updateBattleProgress() {
   if (cfg.arena) {
     pct = Math.max(6, Math.min(100, (S.arenaPts || 0) % 100));
     label = 'ARENA · ' + (S.arenaPts || 0) + 'pt';
+  } else if (cfg.tower) {
+    const fl = cfg.tower.floor;
+    pct = Math.max(8, ((fl - 1) % 10 + 1) * 10);
+    label = 'TOWER · ' + fl + '층';
   } else if (typeof cfg.ch === 'number' && typeof cfg.st === 'number') {
     pct = Math.max(3, Math.round(cfg.st / 30 * 100));
     label = 'CH.' + (cfg.ch + 1) + ' · STAGE ' + cfg.st + '/30';
@@ -4367,7 +4860,13 @@ function openBattleGuide() {
     '<div class="guide-sec">적 약점</div>' + foeRows +
     '<div class="guide-sec">이번 손패로 되는 콤보</div><div class="guide-row">' + comboRows + '</div>' +
     '<div class="guide-sec">속성</div><div class="guide-row">' + elLegend + '</div>' +
-    '<p class="hint" style="margin-top:10px">마나가 모자라면 손패를 계산해 턴을 넘겨. 같은 속성을 연속하면 체인이 쌓이고, 맞는 속성 쌍에서 콤보가 터져.</p>' +
+    '<div class="guide-sec">v5 전투 방식</div>' +
+    '<div class="guide-row" style="flex-direction:column;align-items:flex-start;gap:3px">' +
+    '<span class="syn-combo"><b>전술 연계</b> · 손패를 눌러 최대 3장을 슬롯에 올리고 ⚡연계 발동</span>' +
+    '<span class="syn-combo"><b>COUNTER</b> · 적 강공격 예고에 방어카드·BREAK·기절로 막으면 기절+마나/EX</span>' +
+    '<span class="syn-combo"><b>유물</b> · 최대 3개 장착으로 연계 위력·치명타·EX 획득을 강화</span>' +
+    '</div>' +
+    '<p class="hint" style="margin-top:10px">마나가 모자라면 손패를 계산해 턴을 넘겨. 슬롯 순서대로 발동하며 체인이 쌓이고, 맞는 속성 쌍에서 콤보가 터진다.</p>' +
     '<div class="mbtns"><button class="btn primary" data-close>닫기</button></div>', { wide: true });
   SFX.uiSel();
 }
@@ -5408,6 +5907,76 @@ function endTutorial() {
 
 /* ── 로비 ── */
 /* ── v4 · 업적 / 마일스톤 ── */
+/* ══════════════ v5 · 유물 / 축복 ══════════════ */
+const RELICS = [
+  { id: 'rl_manawell', n: '마나의 우물', i: '🔮', c: '#6cc6ff', d: '첫 턴 마나 +2', long: '전투가 시작되는 첫 턴에 마나를 2 더 받아 첫 연계를 빠르게 준비한다.', price: 0 },
+  { id: 'rl_bulwark', n: '철벽의 성곽', i: '🛡', c: '#7fd4ff', d: '전투 시작 방어 +8', long: '모든 전투가 시작될 때 방어 8을 얻고 출발한다.', price: 0 },
+  { id: 'rl_chain', n: '연쇄의 고리', i: '⛓', c: '#ffd45e', d: '3장 연계 위력 +35%', long: '전술 슬롯에 3장을 채워 발동하면 그 연계의 모든 피해·회복이 35% 강해진다.', price: 600 },
+  { id: 'rl_pursuit', n: '추격의 깃발', i: '🏴', c: '#ff8a5a', d: 'BREAK 시 전체 추격타 8', long: '적을 BREAK시키면 다른 적들에게도 추격타 8이 날아간다.', price: 700 },
+  { id: 'rl_keen', n: '예리한 눈', i: '🎯', c: '#ff6bb0', d: '치명타 확률 +12%', long: '모든 공격의 치명타 확률이 12% 올라간다.', price: 450 },
+  { id: 'rl_odcore', n: '과부하 코어', i: '⚡', c: '#c58bff', d: 'EX 게이지 획득 +30%', long: '오버드라이브 게이지를 30% 더 빨리 모은다.', price: 550 },
+  { id: 'rl_vamp', n: '흡혈 성배', i: '🩸', c: '#ff5a6e', d: '회복·흡수 효과 +35%', long: '회복과 흡수 카드의 회복량이 35% 늘어난다.', price: 500 },
+  { id: 'rl_tithe', n: '황금 십일조', i: '🪙', c: '#ffd54a', d: '승리 골드 +30%', long: '전투 승리 골드가 30% 늘어난다.', price: 400 },
+  { id: 'rl_parry', n: '패링의 문장', i: '✋', c: '#9fe0ff', d: 'COUNTER 시 마나 +1 · EX +15', long: '카운터에 성공할 때마다 마나 1과 EX 게이지 15를 추가로 얻는다.', price: 650 },
+  { id: 'rl_reso', n: '공명의 수정', i: '🔷', c: '#8ad0ff', d: '속성 콤보 피해 +50%', long: '속성 콤보로 터지는 추가 피해가 50% 강해진다.', price: 750 },
+  { id: 'rl_bastion', n: '수호의 방패', i: '🏰', c: '#8ad06a', d: '방어 카드 효과 +4', long: '방어·경계 카드가 주는 방어가 4 늘어난다.', price: 350 },
+  { id: 'rl_towerkey', n: '탑의 열쇠', i: '🗼', c: '#ffe6ab', d: '무한의 탑 입장 시 방어 +10', tower: 3, price: 0, long: '무한의 탑에 입장할 때 방어 10을 들고 시작한다. (탑 3층 도달 시 해금)' }
+];
+const RELIC_BY = {}; RELICS.forEach(r => RELIC_BY[r.id] = r);
+
+const BLESSINGS = [
+  { id: 'b_atk', n: '격노', i: '🔥', c: '#ff7a3a', d: '모든 피해 +18%' },
+  { id: 'b_block', n: '철벽', i: '🛡', c: '#7fd4ff', d: '방어 카드 효과 +6' },
+  { id: 'b_mana', n: '마나 순환', i: '🔮', c: '#6cc6ff', d: '매 턴 마나 +1' },
+  { id: 'b_crit', n: '급소', i: '🎯', c: '#ff6bb0', d: '치명타 확률 +15%' },
+  { id: 'b_heal', n: '재생', i: '💚', c: '#5ce08a', d: '회복 효과 +50%' },
+  { id: 'b_od', n: '과충전', i: '⚡', c: '#c58bff', d: 'EX 게이지 획득 +40%' },
+  { id: 'b_start', n: '선제 방어', i: '🏰', c: '#8ad06a', d: '전투 시작 방어 +12' },
+  { id: 'b_combo', n: '공명 증폭', i: '🔷', c: '#8ad0ff', d: '속성 콤보 피해 +60%' },
+  { id: 'b_break', n: '파쇄', i: '💥', c: '#ffe08a', d: 'BREAK 시 전체 10 피해' },
+  { id: 'b_draw', n: '영감', i: '🃏', c: '#c9a0ff', d: '전투 시작 카드 1장 추가' },
+  { id: 'b_gold', n: '탐욕', i: '🪙', c: '#ffd54a', d: '층 보상 골드 +50%' },
+  { id: 'b_para', n: '반격 태세', i: '✋', c: '#9fe0ff', d: 'COUNTER 시 적에게 12 피해' }
+];
+const BLESS_BY = {}; BLESSINGS.forEach(b => BLESS_BY[b.id] = b);
+
+function relicOwned(id) { return !!(S && S.relicOwn && S.relicOwn[id]); }
+function relicUnlocked(id) {
+  const def = RELIC_BY[id]; if (!def) return false;
+  if (relicOwned(id)) return true;
+  if (def.tower && S && S.tower && (S.tower.best || 0) >= def.tower) return true;
+  return false;
+}
+function relicHas(id) { return !!(S && S.relics && S.relics.indexOf(id) >= 0 && relicUnlocked(id)); }
+function blessHas(id) { return !!(B && B.cfg && B.cfg.tower && (B.cfg.tower.bless || []).indexOf(id) >= 0); }
+function relicToggle(id) {
+  if (!S) return;
+  if (!relicUnlocked(id)) { toast('아직 잠긴 유물이야'); SFX.gemBad(); return; }
+  if (!S.relics) S.relics = [];
+  const i = S.relics.indexOf(id);
+  if (i >= 0) { S.relics.splice(i, 1); SFX.ui(); }
+  else {
+    if (S.relics.length >= 3) { toast('유물은 최대 3개까지 장착할 수 있어'); SFX.gemBad(); return; }
+    S.relics.push(id); SFX.buff();
+  }
+  save(); renderRelics();
+}
+function buyRelic(id) {
+  const def = RELIC_BY[id]; if (!def || relicOwned(id)) return;
+  if (def.tower && !relicUnlocked(id)) { toast('무한의 탑 ' + def.tower + '층에 도달하면 열려'); SFX.gemBad(); return; }
+  if (relicHas(id)) { toast('장착 중인 유물이야'); return; }
+  if ((S.gold || 0) < def.price) { toast('골드가 부족해 · 🪙 ' + def.price + ' 필요'); SFX.gemBad(); return; }
+  S.gold -= def.price; S.relicOwn[id] = 1; save(); updateCur(); SFX.coin(); toast('🔮 ' + def.n + ' 획득!'); renderRelics();
+}
+function relicGoldMul() { return relicHas('rl_tithe') ? 1.3 : 1; }
+function relicOdMul() { return (relicHas('rl_odcore') ? 1.3 : 1) * (blessHas('b_od') ? 1.4 : 1); }
+function relicHealMul() { return (relicHas('rl_vamp') ? 1.35 : 1) * (blessHas('b_heal') ? 1.5 : 1); }
+function relicBlockBonus() { return (relicHas('rl_bastion') ? 4 : 0) + (blessHas('b_block') ? 6 : 0); }
+function relicResoMul() { return (relicHas('rl_reso') ? 1.5 : 1) * (blessHas('b_combo') ? 1.6 : 1); }
+function relicCritBonus() { return (relicHas('rl_keen') ? .12 : 0) + (blessHas('b_crit') ? .15 : 0); }
+function relicDmgMul() { return blessHas('b_atk') ? 1.18 : 1; }
+function relicManaBonus() { return blessHas('b_mana') ? 1 : 0; }
+
 const ACHS = [
   { id: 'first', n: '첫 승리', d: '스테이지 첫 클리어', i: '🏅', gold: 100, chk: s => s.wins >= 1 },
   { id: 'w10', n: '10승', d: '스테이지 10회 클리어', i: '⚔️', gold: 300, chk: s => s.wins >= 10 },
@@ -5497,8 +6066,8 @@ function deckSynergyHtml() {
 }
 
 const LOBBY_TABS = [
-  { id: 'story', label: '📜 스토리' }, { id: 'arena', label: '⚔️ 아레나' }, { id: 'gacha', label: '🎰 소환' },
-  { id: 'deck', label: '🃏 덱' }, { id: 'cards', label: '📚 카드' }, { id: 'dex', label: '📖 도감' }, { id: 'etc', label: '⚙️ 설정' }
+  { id: 'story', label: '📜 스토리' }, { id: 'tower', label: '🗼 무한의 탑' }, { id: 'arena', label: '⚔️ 아레나' }, { id: 'gacha', label: '🎰 소환' },
+  { id: 'deck', label: '🃏 덱' }, { id: 'relics', label: '🔮 유물' }, { id: 'cards', label: '📚 카드' }, { id: 'dex', label: '📖 도감' }, { id: 'etc', label: '⚙️ 설정' }
 ];
 let lobbyTab = 'story';
 function enterLobby() {
@@ -5517,9 +6086,11 @@ function openLobbyTab(id, force) {
   lobbyTab = id;
   $$('.ltab').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   if (id === 'story') renderStory();
+  else if (id === 'tower') renderTower();
   else if (id === 'arena') renderArena();
   else if (id === 'gacha') renderGacha();
   else if (id === 'deck') renderDeck();
+  else if (id === 'relics') renderRelics();
   else if (id === 'cards') renderCards();
   else if (id === 'dex') renderDex();
   else if (id === 'etc') renderEtc();
@@ -5841,9 +6412,11 @@ function renderDeck() {
 function showCardDetail(id) {
   const c = CARD_BY[id]; if (!c) return;
   const cp = cardPower(c), lv = cardLv(id), R = RARITY[c.rare], own = S.cards[id] || 0;
+  const star = cardStar(id);
   const need = 3, canUp = own >= need;
-  const nextVal = Math.round(c.val * (1 + lv * .12));
+  const nextVal = Math.round(c.val * (1 + lv * .12) * (1 + (star - 1) * .12));
   const m = modal('<h2>' + esc(c.name) + '</h2>' +
+    '<div class="star-pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= star ? 'on' : '') + '">★</i>').join('') + '</div>' +
     '<div style="display:flex;justify-content:center;margin-bottom:10px"><div id="detailCard" style="width:min(200px,52vw)"></div></div>' +
     '<p class="center" style="margin-bottom:8px">' + esc(c.desc) + '</p>' +
     '<div class="stat-row" style="justify-content:center">' +
@@ -5851,6 +6424,7 @@ function showCardDetail(id) {
     '<span class="stat">마나 <b>' + cardCost(c) + '</b></span>' +
     '<span class="stat">속성 <b style="color:' + elData(c.el).col + '">' + elData(c.el).name + '</b></span>' +
     '<span class="stat">Lv.<b>' + lv + '</b></span>' +
+    '<span class="stat">각성 <b style="color:#ffd45e">' + star + '★</b></span>' +
     '<span class="stat">보유 <b>×' + own + '</b></span>' +
     '</div>' +
     '<div class="up-bar"><i style="width:' + Math.min(100, own / need * 100) + '%"></i></div>' +
@@ -5876,13 +6450,33 @@ function showCardDetail(id) {
       updateCur();
     };
     btns.appendChild(b);
-  } else if (own > 0) {
+  }
+  // v5 · 각성(성급 돌파)
+  if (star < 5) {
+    const costGold = 120 * star + 80;
+    const needDup = 1;
+    const b = document.createElement('button');
+    b.className = 'btn gold sm';
+    const canAw = own > needDup && (S.gold || 0) >= costGold;
+    b.textContent = '🌟 각성 돌파 → ' + (star + 1) + '★ (중복 ' + needDup + ' · 🪙' + fmt(costGold) + ')';
+    b.disabled = !canAw;
+    b.onclick = () => {
+      if ((S.cards[id] || 0) <= needDup || (S.gold || 0) < costGold) { toast('재료가 부족해'); SFX.gemBad(); return; }
+      S.cards[id] = Math.max(1, (S.cards[id] || 1) - needDup);
+      S.gold -= costGold; S.awk[id] = star + 1; save();
+      SFX.levelup(); closeModal(); toast('🌟 ' + c.name + ' ' + (star + 1) + '★ 각성!');
+      if (lobbyTab === 'deck') renderDeck(); else if (lobbyTab === 'cards') renderCards(); else if (lobbyTab === 'relics') renderRelics(); else renderDex();
+      updateCur();
+    };
+    btns.appendChild(b);
+  }
+  if (own > 0 && own < need) {
     const b = document.createElement('button');
     b.className = 'btn ghost sm';
     b.textContent = '합성까지 ' + (need - own) + '장 더 필요해 (중복 ' + own + '/' + need + ')';
     b.disabled = true;
     btns.appendChild(b);
-  } else {
+  } else if (own <= 0) {
     const p = document.createElement('p');
     p.className = 'center tiny muted';
     p.style.margin = '2px 0';
@@ -5900,6 +6494,78 @@ function showCardDetail(id) {
     };
     btns.appendChild(b);
   }
+}
+
+/* ── v5 · 무한의 탑 탭 ── */
+function renderTower() {
+  const body = $('lobbyBody');
+  const tw = S.tower || { best: 0, runs: 0, clears: 0 };
+  const rank = tw.best >= 20 ? '탑의 군주' : tw.best >= 15 ? '심연의 등반자' : tw.best >= 10 ? '탑의 지배자' : tw.best >= 5 ? '탑의 등반자' : tw.best >= 1 ? '탑의 초행자' : '아직 발도 들이지 않음';
+  let html = '<div class="panel"><h2>🗼 무한의 탑 <span class="sub">ENDLESS ROGUE</span></h2>' +
+    '<div class="tower-hero"><div class="fl">' + (tw.best || 0) + '<small>층</small></div>' +
+    '<p>' + esc(rank) + ' · 도전 ' + (tw.runs || 0) + '회 · 돌파 ' + (tw.clears || 0) + '층</p></div>' +
+    '<p class="hint">한 층 올라갈 때마다 적이 강해지고, 돌파할 때마다 <b>무작위 축복 3개 중 1개</b>를 골라 이번 등반을 강화한다. 체력은 층마다 25%만 회복되고 그 층에서 쓰러지면 등반이 끝난다. 얕은 층 보상은 적지만 깊이 갈수록 빠르게 커진다.</p>' +
+    '<button class="btn gold block lg" id="towerGo">⚔️ 1층부터 등반 시작</button>' +
+    (relicHas('rl_towerkey') ? '<p class="hint" style="color:#8fd8ff">🗼 탑의 열쇠 효과 — 입장 시 방어 +10</p>' : '') +
+    '</div>';
+  html += '<div class="panel"><h2>🎁 축복 목록 <span class="sub">' + BLESSINGS.length + '종</span></h2>' +
+    '<p class="hint">같은 축복은 최대 2번까지 겹칠 수 있다. 조합에 따라 완전히 다른 빌드가 된다.</p><div class="relic-grid">' +
+    BLESSINGS.map(b => '<div class="relic-card"><div class="ri">' + b.i + '</div><b>' + esc(b.n) + '</b><span>' + esc(b.d) + '</span></div>').join('') +
+    '</div></div>';
+  body.innerHTML = html;
+  $('towerGo').onclick = () => { SFX.gold(); startTowerRun(); };
+}
+
+/* ── v5 · 유물 탭 ── */
+function renderRelics() {
+  const body = $('lobbyBody');
+  const eq = S.relics || [];
+  const ownedN = RELICS.filter(r => relicUnlocked(r.id)).length;
+  let html = '<div class="panel"><h2>🔮 유물 <span class="sub">' + eq.length + '/3 장착</span></h2>' +
+    '<p class="hint">유물은 최대 3개까지 장착하고 효과는 모든 전투에 적용된다. 카드를 누르면 장착/해제, 잠긴 유물은 골드로 살 수 있다.</p>' +
+    '<div class="rel-slots" id="relSlots"></div>' + relicDeckChips() + '</div>';
+  html += '<div class="panel"><h2>유물 목록 <span class="sub">' + ownedN + '/' + RELICS.length + '</span></h2><div class="relic-grid" id="relGrid"></div></div>';
+  body.innerHTML = html;
+  const slots = $('relSlots');
+  for (let i = 0; i < 3; i++) {
+    const id = eq[i], r = RELIC_BY[id];
+    const d = document.createElement('div');
+    d.className = 'rel-slot' + (r ? ' filled' : '');
+    d.innerHTML = r ? '<div class="ri">' + r.i + '</div><b>' + esc(r.n) + '</b><span style="text-align:center">' + esc(r.d) + '</span>'
+      : '＋<span>빈 슬롯</span>';
+    d.onclick = () => {
+      if (r) relicToggle(id);
+      else toast('아래 목록에서 유물을 눌러 장착해');
+    };
+    slots.appendChild(d);
+  }
+  const grid = $('relGrid');
+  RELICS.forEach(r => {
+    const owned = relicOwned(r.id), on = eq.indexOf(r.id) >= 0, unlocked = relicUnlocked(r.id);
+    const towerLocked = !!r.tower && !unlocked && !owned;
+    const d = document.createElement('div');
+    d.className = 'relic-card' + (on ? ' eq' : '') + (towerLocked ? ' lock' : '');
+    let pr = '';
+    if (on) pr = '<div class="eqtag">장착</div>';
+    else if (towerLocked) pr = '<div class="pr">🗼 ' + r.tower + '층 해금</div>';
+    else if (owned) pr = '<div class="pr" style="color:#8fd8ff">보유 · 눌러 장착</div>';
+    else pr = '<div class="pr">🪙 ' + fmt(r.price) + ' 구매</div>';
+    d.innerHTML = '<div class="ri">' + r.i + '</div><b>' + esc(r.n) + '</b><span>' + esc(r.d) + '</span>' + pr;
+    d.onclick = () => {
+      if (towerLocked) { toast('무한의 탑 ' + r.tower + '층에 도달하면 열려'); SFX.gemBad(); return; }
+      if (!owned) { buyRelic(r.id); return; }
+      relicToggle(r.id);
+    };
+    grid.appendChild(d);
+  });
+}
+function relicDeckChips() {
+  const eq = S.relics || [];
+  if (!eq.length) return '<p class="hint" style="margin-top:8px">아직 장착한 유물이 없어. 🔮 유물 탭에서 골라봐.</p>';
+  return '<div class="bless-chips">' + eq.map(id => {
+    const r = RELIC_BY[id]; if (!r) return '';
+    return '<span class="bless-chip">' + r.i + ' ' + esc(r.n) + '</span>';
+  }).join('') + '</div>';
 }
 
 /* ── 보유 카드 ── */
@@ -5986,7 +6652,7 @@ function renderEtc() {
     '<button class="btn ghost block" id="eRestore">📥 세이브 복원</button>' +
     '<button class="btn danger block" id="eReset">🗑️ 세이브 초기화</button>' +
     '</div>' +
-    '<p class="hint" style="margin-top:12px">무한의 군주 카드 RPG · v4 · 100배 업그레이드<br>카드 ' + CARDS.length + '종 · 30챕터 × 30스테이지 · 아레나 6등급 · 업적 ' + ACHS.length + '종</p></div>' +
+    '<p class="hint" style="margin-top:12px">무한의 군주 카드 RPG · v5 전술 연계 리워크<br>카드 ' + CARDS.length + '종 · 30챕터 × 30스테이지 · 유물 ' + RELICS.length + '종 · 축복 ' + BLESSINGS.length + '종 · 업적 ' + ACHS.length + '종</p></div>' +
     achPanelHtml();
   $('eMute').onclick = () => {
     SFX.setMute(!SFX.isMuted()); S.muted = SFX.isMuted(); save(); updateMuteBtn(); renderEtc(); SFX.ui();
@@ -6066,7 +6732,7 @@ function boot() {
   SFX.setMute(false);
   BG.init();
   const foot = document.querySelector('.title-foot');
-  if (foot) foot.textContent = '30 CHAPTERS · 900 STAGES · ' + CARDS.length + ' CARDS · v4';
+  if (foot) foot.textContent = '30 CHAPTERS · 900 STAGES · ' + CARDS.length + ' CARDS · v5';
   initTitle();
   initStarter(); initNick(); initLobbyTabs();
   const d = loadSave();
@@ -6125,6 +6791,19 @@ function boot() {
     endTurn();
   };
   $('btnAuto').onclick = () => { SFX.ui(); toggleAuto(); };
+  $('tacFire').onclick = () => {
+    if (!B || B.phase !== 'play') return;
+    if (!B.queue.length) { toast('전술 슬롯에 카드를 올려봐'); SFX.gemBad(); return; }
+    SFX.gold(); fireQueue();
+  };
+  $('tacMode').onclick = () => {
+    if (!S) return;
+    S.qmode = S.qmode === 'instant' ? 'queue' : 'instant';
+    if (S.qmode === 'instant' && B && B.queue.length) { B.queue = []; }
+    save(); SFX.ui();
+    toast(S.qmode === 'instant' ? '⚡ 즉시 사용 — 카드를 누르면 바로 발동' : '⛓ 연계 모드 — 최대 3장을 모아 한 번에');
+    if (B) { renderHand(); renderTactical(); }
+  };
   $('exBtn').onclick = () => {
     if (!B || B.phase !== 'play') return;
     if (B.player.od < 100) { toast('오버드라이브 ' + Math.round(B.player.od) + '% · 100%에 발동'); SFX.gemBad(); return; }
@@ -6143,6 +6822,7 @@ function boot() {
   }, { once: true });
   // 전역 오류 로깅 보조
   window.__gameReady = true;
+  window.__gameVersion = 'v5.0';
 }
 document.addEventListener('DOMContentLoaded', boot);
 
